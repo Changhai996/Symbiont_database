@@ -1,0 +1,19 @@
+{
+  "id": "r04",
+  "symbiont": "Coriobacterium glomerans",
+  "symbiontTaxid": "",
+  "host": "Pyrrhocoris apterus",
+  "hostTaxid": "",
+  "localization": "E",
+  "symbiosisType": "Gut",
+  "hostFunction": "Nutrition",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}

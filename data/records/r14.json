@@ -1,0 +1,19 @@
+{
+  "id": "r14",
+  "symbiont": "Candidatus Stammera capleta",
+  "symbiontTaxid": "",
+  "host": "Cassidinae",
+  "hostTaxid": "",
+  "localization": "E,I",
+  "symbiosisType": "Co-obligate",
+  "hostFunction": "Digestion",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "r15",
+  "symbiont": "Hamiltonella defensa",
+  "symbiontTaxid": "",
+  "host": "Sternorrhyncha",
+  "hostTaxid": "",
+  "localization": "E,I",
+  "symbiosisType": "Endosymbiont",
+  "hostFunction": "Defence",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}

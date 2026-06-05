@@ -1,0 +1,19 @@
+{
+  "id": "r18",
+  "symbiont": "Rickettsia sp.",
+  "symbiontTaxid": "",
+  "host": "Diverse insects",
+  "hostTaxid": "",
+  "localization": "I",
+  "symbiosisType": "Endosymbiont",
+  "hostFunction": "Reproductive manipulation, Nutrition, Defence",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}

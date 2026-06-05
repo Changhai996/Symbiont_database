@@ -1,0 +1,19 @@
+{
+  "id": "r23",
+  "symbiont": "Buchnera aphidicola",
+  "symbiontTaxid": "",
+  "host": "Aphididae",
+  "hostTaxid": "",
+  "localization": "I",
+  "symbiosisType": "Endosymbiont",
+  "hostFunction": "Nutrition",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}

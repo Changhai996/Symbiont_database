@@ -25,7 +25,7 @@
   }
   header.topbar h1{font-size:20px;font-weight:700}
   header.topbar .sub{color:#555;font-size:12px;margin-top:2px}
-  header.topbar .actions{display:flex;gap:6px;flex-wrap:wrap}
+  header.topbar .actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
   button, .btn{
     font:inherit;font-size:12px;padding:5px 10px;
@@ -60,11 +60,17 @@
   .status{
     display:flex;justify-content:space-between;align-items:center;
     border:1px solid #000;border-top:none;padding:4px 8px;
-    background:#fff;font-size:11px;
+    background:#fff;font-size:11px;gap:8px;flex-wrap:wrap;
   }
   .status .mode{font-weight:700;letter-spacing:.04em;text-transform:uppercase}
   .status .mode.ro{color:#000}
   .status .mode.rw{color:#0066cc}
+  .status .conn{font-size:11px}
+  .status .conn .ok{color:#0066cc;font-weight:700}
+  .status .conn .off{color:#c00;font-weight:700}
+  .status .conn .user{color:#000;font-weight:700}
+  .status .dirty{color:#c00;font-weight:700}
+  .status .clean{color:#0066cc}
 
   .tablewrap{border:1px solid #000;overflow-x:auto}
   table.data{
@@ -84,6 +90,7 @@
   table.data tbody tr:nth-child(even) td{background:#f4f4f4}
   table.data tbody tr:hover td{background:#e8f0ff}
   table.data tbody tr.selected td{background:#cfe2ff}
+  table.data tbody tr.dirty td{background:#fff8d5}
   table.data td.col-ck, table.data th.col-ck{width:28px;text-align:center;padding:4px}
   table.data td.col-loc{white-space:nowrap}
   table.data td.col-acc, table.data td.col-ref{white-space:nowrap}
@@ -104,6 +111,9 @@
   table.data .ref-link{color:#0066cc;text-decoration:underline}
   table.data .row-actions{white-space:nowrap;text-align:right}
   table.data .row-actions button{margin-left:2px}
+  table.data .meta-line{font-size:10px;color:#666;margin-top:2px;line-height:1.3}
+  table.data .meta-line b{color:#0066cc}
+  table.data .meta-line .who{background:#f0f0f0;padding:0 3px;border:1px solid #ddd}
 
   .modalbg{
     position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
@@ -144,6 +154,7 @@
   .formgrid .hint{font-size:11px;color:#555;margin-top:2px}
   .formgrid .err{font-size:11px;color:#c00;margin-top:2px;display:none}
   .formgrid .err.show{display:block}
+  .formgrid code{background:#f4f4f4;padding:1px 4px;border:1px solid #ddd}
 
   .ref-table{width:100%;border-collapse:collapse;font-size:12px}
   .ref-table th, .ref-table td{border:1px solid #000;padding:4px 6px;text-align:left}
@@ -155,8 +166,15 @@
   .ref-table .del{background:#fff;color:#000;border:1px solid #000;font-size:11px;padding:1px 6px}
   .ref-table .del:hover{background:#c00;color:#fff;border-color:#c00}
 
+  .hist-table{width:100%;border-collapse:collapse;font-size:12px}
+  .hist-table th, .hist-table td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top}
+  .hist-table th{background:#000;color:#fff;font-weight:700}
+  .hist-table tr:nth-child(even) td{background:#f4f4f4}
+  .hist-table .sha{font-family:Menlo,Consolas,monospace;font-size:11px;color:#0066cc}
+  .hist-table .msg{font-weight:700}
+
   .toasts{position:fixed;bottom:12px;right:12px;z-index:200;display:flex;flex-direction:column;gap:4px}
-  .toast{background:#fff;border:1px solid #000;padding:6px 10px;font-size:12px;min-width:200px}
+  .toast{background:#fff;border:1px solid #000;padding:6px 10px;font-size:12px;min-width:200px;max-width:380px}
   .toast.ok{border-left:6px solid #0066cc}
   .toast.err{border-left:6px solid #c00}
   .toast.info{border-left:6px solid #000}
@@ -175,6 +193,17 @@
     margin-top:18px;font-size:11px;color:#555;border-top:1px solid #ccc;padding-top:8px;
   }
   .foot code{background:#f4f4f4;padding:1px 4px;border:1px solid #ddd}
+  .foot a{color:#0066cc}
+
+  /* Tabs in login modal */
+  .tabs{display:flex;border-bottom:1px solid #000;margin-bottom:10px}
+  .tabs button{
+    background:#fff;color:#000;border:1px solid #000;border-bottom:none;
+    padding:5px 10px;cursor:pointer;font-size:12px;margin-right:-1px;
+  }
+  .tabs button.active{background:#0066cc;color:#fff;border-color:#0066cc}
+  .tab-pane{display:none}
+  .tab-pane.active{display:block}
 </style>
 </head>
 <body>
@@ -184,9 +213,13 @@
   <header class="topbar">
     <div>
       <h1>Symbiont Database</h1>
+      <div class="sub" id="repoInfo">Cloud: github.com/Changhai996/Symbiont_database</div>
     </div>
     <div class="actions">
-      <button id="btnLogin" class="primary">Sign In</button>
+      <button id="btnSignIn" class="primary">Sign in (GitHub)</button>
+      <button id="btnPull" disabled>Pull</button>
+      <button id="btnPush" disabled>Push changes</button>
+      <button id="btnHistory">History</button>
       <button id="btnRefs" class="btn-edit-only">References</button>
       <button id="btnAdd" class="btn-edit-only">+ Add</button>
     </div>
@@ -243,6 +276,11 @@
 
   <div class="status">
     <span>Mode: <span class="mode ro" id="modeTxt">READ-ONLY</span></span>
+    <span class="conn">
+      <span id="connState"><span class="off">Not connected</span></span>
+      <span id="connUser"></span>
+    </span>
+    <span>Repo: <span id="repoShort">Changhai996/Symbiont_database</span> · Last synced <span id="lastSync">—</span></span>
     <span>Selected <b id="selCount">0</b> · <a href="#" id="selNone">clear</a></span>
   </div>
 
@@ -280,46 +318,76 @@
   </div>
 
   <p class="foot">
-    · Symbiont and host names are linked to the NCBI Taxonomy browser; accession values are linked to NCBI Datasets; reference numbers link to the DOI configured in the <button class="btn-sm" id="openRefs2">References</button> panel.
+    · This is a <b>collaborative</b> Symbiont Database backed by the GitHub repository
+    <a href="https://github.com/Changhai996/Symbiont_database" target="_blank">Changhai996/Symbiont_database</a>.
+    Anyone may view; signing in with a GitHub Personal Access Token (PAT, scope <code>repo</code>) enables editing.
     <br>
-    · Default admin password: <code>Symbiont@2025</code> (please change it after sign-in).
+    · Every record carries a <code>_meta</code> object: <code>modifiedBy</code> (GitHub username), <code>modifiedAt</code> (ISO timestamp),
+    <code>commitSha</code> (last GitHub commit that touched the file). Use the <button class="btn-sm" id="openHistory2">History</button> button
+    to inspect the full commit log of any record.
     <br>
-    · Data is persisted in browser <code>localStorage</code>. Importing JSON replaces all current data.
+    · Edit flow: <b>Sign in → Pull → Edit any record → Push changes</b>. Each push creates a Git commit; conflicts are detected
+    via GitHub's SHA tag (HTTP 409). Without signing in you can still export HTML/CSV/JSON and download accessions / genomes.
     <br>
-    · This project is tracked with <code>git</code>: <code>git log</code> to view history, <code>git diff v2..v3</code> to compare.
+    · Data is also cached in browser <code>localStorage</code> so the page works offline (read-only, until next Pull).
     <br>
-    · IMPORTANT: the symbiont ↔ host pairs in this table are curated from the scientific literature and may not be exhaustive. NCBI TaxIDs and genome accessions are empty by default — please verify and fill in via the edit form.
+    · This project is tracked with <code>git</code>: <code>git log</code> to view history, <code>git diff v3..v4</code> to compare.
   </p>
 </div>
 
-<!-- =================== LOGIN MODAL =================== -->
-<div class="modalbg" id="mLogin">
-  <div class="modal" style="width:380px">
+<!-- =================== SIGN IN MODAL =================== -->
+<div class="modalbg" id="mSignIn">
+  <div class="modal" style="width:520px">
     <header>
-      <h2>Admin Sign-In</h2>
-      <button class="x" data-close="mLogin">×</button>
+      <h2>Sign in to GitHub</h2>
+      <button class="x" data-close="mSignIn">×</button>
     </header>
     <div class="body">
-      <div class="formgrid">
-        <div class="full">
-          <label>Password</label>
-          <input type="password" id="loginPw" autocomplete="off">
-          <div class="err" id="loginErr">Wrong password</div>
-          <div class="hint">Default: <code>Symbiont@2025</code></div>
+      <div class="tabs">
+        <button id="tabPat" class="active">Personal Access Token</button>
+        <button id="tabOAuth">OAuth (optional)</button>
+      </div>
+
+      <div class="tab-pane active" id="panePat">
+        <div class="formgrid">
+          <div class="full">
+            <label>GitHub Personal Access Token (scope: <code>repo</code>)</label>
+            <input type="password" id="patInput" placeholder="ghp_..." autocomplete="off">
+            <div class="err" id="patErr">Invalid token or network error</div>
+            <div class="hint">
+              Create at <a href="https://github.com/settings/tokens?type=beta" target="_blank">github.com/settings/tokens</a>
+              (Fine-grained token, Repository access: only <code>Changhai996/Symbiont_database</code>,
+              Permissions: <b>Contents: Read and write</b>).
+              Token is stored only in this browser's <code>localStorage</code>.
+            </div>
+          </div>
+          <div class="full">
+            <label>Display name (optional, used in commits if token belongs to a bot)</label>
+            <input type="text" id="patName" placeholder="GitHub username (auto-detected)">
+          </div>
         </div>
-        <div class="full" id="loginPwRow" style="display:none">
-          <label>New password (≥ 8 chars)</label>
-          <input type="password" id="newPw">
-          <label style="margin-top:6px">Confirm new password</label>
-          <input type="password" id="newPw2">
-          <div class="err" id="newPwErr"></div>
-          <button id="savePw" class="btn-sm" style="margin-top:6px">Save new password</button>
+      </div>
+
+      <div class="tab-pane" id="paneOAuth">
+        <div class="formgrid">
+          <div class="full">
+            <label>OAuth Client ID (registered for this app)</label>
+            <input type="text" id="oauthClientId" placeholder="Iv1.xxxx">
+            <div class="hint">
+              OAuth flow requires a registered GitHub OAuth App.
+              See <a href="https://github.com/settings/applications/new" target="_blank">Register a new OAuth App</a>.
+              Authorization callback URL: <code id="oauthCallback"></code>
+            </div>
+          </div>
+          <div class="full">
+            <button id="oauthStart" class="primary">Start OAuth flow</button>
+          </div>
         </div>
       </div>
     </div>
     <footer>
-      <button data-close="mLogin">Cancel</button>
-      <button class="primary" id="doLogin">Sign in</button>
+      <button data-close="mSignIn">Cancel</button>
+      <button class="primary" id="doSignIn">Sign in with PAT</button>
     </footer>
   </div>
 </div>
@@ -388,11 +456,15 @@
           <label>Note</label>
           <textarea id="fNote" rows="2" placeholder="Free-form note…"></textarea>
         </div>
+        <div class="full">
+          <label>Edit summary (will become the Git commit message)</label>
+          <input id="fCommit" class="mono" placeholder="e.g. fix Buchnera aphidicola TaxID to 9">
+        </div>
       </div>
     </div>
     <footer>
       <button data-close="mRec">Cancel</button>
-      <button class="primary" id="saveRec">Save</button>
+      <button id="saveRec" class="primary">Save (stage for push)</button>
     </footer>
   </div>
 </div>
@@ -431,37 +503,100 @@
   </div>
 </div>
 
+<!-- =================== HISTORY MODAL =================== -->
+<div class="modalbg" id="mHist">
+  <div class="modal" style="width:900px">
+    <header>
+      <h2>Modification history</h2>
+      <button class="x" data-close="mHist">×</button>
+    </header>
+    <div class="body">
+      <p style="margin-bottom:6px;font-size:12px">
+        Recent commits on <code id="histPath">data/records/r01.json</code>.
+        Click a record in the table first to scope history, or use the dropdown to see all files.
+      </p>
+      <div class="formgrid" style="margin-bottom:8px">
+        <div class="full">
+          <label>Scope</label>
+          <select id="histScope">
+            <option value="r01.json">r01.json (Acetobacter pomorum)</option>
+          </select>
+        </div>
+      </div>
+      <div id="histBody">Loading…</div>
+    </div>
+    <footer>
+      <button data-close="mHist">Close</button>
+    </footer>
+  </div>
+</div>
+
+<!-- =================== PUSH MODAL =================== -->
+<div class="modalbg" id="mPush">
+  <div class="modal" style="width:720px">
+    <header>
+      <h2>Push changes to GitHub</h2>
+      <button class="x" data-close="mPush">×</button>
+    </header>
+    <div class="body">
+      <p style="margin-bottom:6px;font-size:12px">
+        The following records have been edited locally and will be committed to <code>data/</code> on the
+        <code>main</code> branch of <code>Changhai996/Symbiont_database</code>.
+      </p>
+      <div id="pushList" style="max-height:50vh;overflow:auto"></div>
+      <div class="formgrid" style="margin-top:8px">
+        <div class="full">
+          <label>Commit message (shared by all changes in this push)</label>
+          <input id="pushMsg" class="mono" placeholder="e.g. update r03 accession; add r38">
+        </div>
+      </div>
+      <div class="hint" id="pushHint" style="margin-top:6px">
+        If a file was modified on GitHub by someone else after you pulled, the push will be rejected with
+        a 409 conflict. Re-pull to merge.
+      </div>
+    </div>
+    <footer>
+      <button data-close="mPush">Cancel</button>
+      <button class="primary" id="doPush">Commit &amp; push</button>
+    </footer>
+  </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
 
 <script>
 /* =====================================================================
-   Symbiont Database — Plain B/W/blue, two accessions, references, HTML export.
-   Data: curated list of insect ↔ bacterium symbioses; NCBI TaxIDs and
-   genome accessions are EMPTY by default and must be verified/filled
-   in via the edit form.  Taxon IDs and accessions in the source
-   publication's table are not provided; we link to NCBI databases
-   to enable cross-referencing.
+   Symbiont Database v4 — collaborative, GitHub-backed.
+
+   Storage layout on GitHub (https://github.com/Changhai996/Symbiont_database):
+     data/index.json          — list of record ids + repo-level metadata
+     data/references.json     — DOI / URL mapping (managed in References panel)
+     data/records/r01.json    — one file per record, with _meta provenance
+
+   Auth: GitHub Personal Access Token (default) or OAuth (optional).
+   The PAT is stored in localStorage; the OAuth flow (when configured)
+   uses the standard GitHub Web Flow with code exchange.
+
+   Every save touches a record's _meta: modifiedBy / modifiedAt / commitSha.
+   The History modal queries /repos/.../commits?path=... to show who
+   touched what and when.
    ===================================================================== */
 
-const STORAGE = {
-  data: 'symbiont:data:v3',
-  refs: 'symbiont:refs:v3',
-  auth: 'symbiont:auth:v3'
+const REPO = {owner: 'Changhai996', repo: 'Symbiont_database', branch: 'main'};
+const API  = 'https://api.github.com';
+
+const LS = {
+  data:    'symbiont:data:v4',
+  refs:    'symbiont:refs:v4',
+  index:   'symbiont:index:v4',
+  pat:     'symbiont:pat:v4',
+  user:    'symbiont:user:v4',
+  lastSync:'symbiont:lastSync:v4',
+  sha:     'symbiont:sha:v4'   // { 'data/index.json': '...', 'data/records/r01.json': '...' }
 };
 
-const DEFAULT_PW = 'Symbiont@2025';
-
-/* ----- Reference list (manageable in the References panel) ----- */
-const DEFAULT_REFS = [];
-
-/* ----- Symbiosis records -----
-   Fields symbiont, host, localization, hostFunction, symbiosisType are
-   the curated core data.  All TaxID / accession fields are EMPTY by
-   default and should be filled in via the edit form after verification
-   against NCBI.
-*/
-const DEFAULT_DATA = [
-  // ---- Gut (E) ----
+/* ----- Embedded fallback data (used when GitHub is unreachable and localStorage is empty) ----- */
+const FALLBACK_DATA = [
   {id:'r01', symbiont:'Acetobacter pomorum',          symbiontTaxid:'', host:'Drosophila melanogaster',              hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r02', symbiont:'Bombella apis',                symbiontTaxid:'', host:'Apis mellifera',                      hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition, Defence',          symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r03', symbiont:'Caballeronia insecticola',     symbiontTaxid:'', host:'Riptortus pedestris',                 hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition, Detoxification',  symbiontAccession:'', hostAccession:'', reference:'', note:''},
@@ -470,18 +605,15 @@ const DEFAULT_DATA = [
   {id:'r06', symbiont:'Ishikawaella capsulata',       symbiontTaxid:'', host:'Plataspidae',                        hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r07', symbiont:'Lactobacillus plantarum',      symbiontTaxid:'', host:'Drosophila melanogaster',              hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r08', symbiont:'Snodgrasella alvi',            symbiontTaxid:'', host:'Apis mellifera',                      hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Defence',                     symbiontAccession:'', hostAccession:'', reference:'', note:''},
-  // ---- Cuticular ectosymbionts (E) ----
   {id:'r09', symbiont:'Morganella morganii',          symbiontTaxid:'', host:'Costelytra zealandica',               hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Communication',              symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r10', symbiont:'Pseudonocardia sp.',           symbiontTaxid:'', host:'Attini (fungus-growing ants)',        hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r11', symbiont:'Streptomyces philanthi',       symbiontTaxid:'', host:'Philanthini (beewolf wasps)',        hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r12', symbiont:'Burkholderia gladioli Lv-StB', symbiontTaxid:'', host:'Lagriini',                           hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
-  // ---- Mixed (E, I) ----
   {id:'r13', symbiont:'Candidatus Macropleicola donaciinarum', symbiontTaxid:'', host:'Macroplea mutica (Donaciinae)', hostTaxid:'', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Nutrition, Digestion',       symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r14', symbiont:'Candidatus Stammera capleta',  symbiontTaxid:'', host:'Cassidinae',                         hostTaxid:'', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Digestion',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r15', symbiont:'Hamiltonella defensa',         symbiontTaxid:'', host:'Sternorrhyncha',                     hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r16', symbiont:'Spiroplasma sp.',              symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r17', symbiont:'Wigglesworthia glossinidia',   symbiontTaxid:'', host:'Glossina spp. (tsetse flies)',       hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
-  // ---- Endosymbionts (I) ----
   {id:'r18', symbiont:'Rickettsia sp.',               symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r19', symbiont:'Wolbachia pipientis',          symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r20', symbiont:'Blochmannia sp.',              symbiontTaxid:'', host:'Camponotini (carpenter ants)',       hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
@@ -503,87 +635,397 @@ const DEFAULT_DATA = [
   {id:'r36', symbiont:'Tremblaya princeps',           symbiontTaxid:'', host:'Pseudococcidae (mealybugs)',         hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
   {id:'r37', symbiont:'Westeberhardia cardiocondylae',symbiontTaxid:'', host:'Cardiocondyla obscurior',            hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''}
 ];
+const FALLBACK_REFS = [];
 
 /* ----------------- state ----------------- */
 const state = {
-  data: loadData(),
-  refs: loadRefs(),
+  data: [],
+  refs: [],
   selected: new Set(),
   isEditing: false,
   sortKey: 'symbiont',
   sortAsc: true,
   filters: {q:'', loc:'', type:'', fn:''},
-  editingId: null
+  editingId: null,
+  editingExistingSha: null,
+  // GitHub
+  pat: localStorage.getItem(LS.pat) || null,
+  user: JSON.parse(localStorage.getItem(LS.user) || 'null'),
+  shaMap: JSON.parse(localStorage.getItem(LS.sha) || '{}'),
+  lastSync: localStorage.getItem(LS.lastSync) || null,
+  // local staged changes
+  staged: {}, // { 'r03': {old: {...}, new: {...}, msg: '...'} }
+  stagedRefs: null,
+  stagedIndex: null,
+  indexInfo: null
 };
 
-function loadData(){
-  try{ const s = localStorage.getItem(STORAGE.data); if(s) return JSON.parse(s); }
+function loadLocal(){
+  try{ const s = localStorage.getItem(LS.data); if(s) state.data = JSON.parse(s); }
   catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_DATA));
-}
-function saveData(){
-  localStorage.setItem(STORAGE.data, JSON.stringify(state.data));
-}
-function loadRefs(){
-  try{ const s = localStorage.getItem(STORAGE.refs); if(s) return JSON.parse(s); }
+  if(state.data.length===0) state.data = JSON.parse(JSON.stringify(FALLBACK_DATA));
+
+  try{ const s = localStorage.getItem(LS.refs); if(s) state.refs = JSON.parse(s); }
   catch(e){}
-  return JSON.parse(JSON.stringify(DEFAULT_REFS));
+  if(!Array.isArray(state.refs)) state.refs = JSON.parse(JSON.stringify(FALLBACK_REFS));
+
+  try{ const s = localStorage.getItem(LS.index); if(s) state.indexInfo = JSON.parse(s); }
+  catch(e){}
 }
-function saveRefs(){
-  localStorage.setItem(STORAGE.refs, JSON.stringify(state.refs));
+function saveLocal(){
+  localStorage.setItem(LS.data, JSON.stringify(state.data));
+  localStorage.setItem(LS.refs, JSON.stringify(state.refs));
+  localStorage.setItem(LS.sha, JSON.stringify(state.shaMap));
+  if(state.lastSync) localStorage.setItem(LS.lastSync, state.lastSync);
+}
+function ensureMeta(r){
+  if(!r._meta) r._meta = {modifiedBy:'', modifiedAt:'', commitSha:''};
+  return r;
 }
 
-/* ----------------- hash helpers ----------------- */
-async function sha256(s){
-  const buf = new TextEncoder().encode(s);
-  const h = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-async function ensureAuthHash(){
-  let h = localStorage.getItem(STORAGE.auth);
-  if(!h){ h = await sha256(DEFAULT_PW); localStorage.setItem(STORAGE.auth, h); }
+/* ----------------- GitHub API helpers ----------------- */
+function ghHeaders(){
+  const h = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'};
+  if(state.pat) h['Authorization'] = 'Bearer ' + state.pat;
   return h;
 }
-async function verifyPw(pw){
-  const stored = await ensureAuthHash();
-  return (await sha256(pw)) === stored;
+function ghUrl(p){ return `${API}/repos/${REPO.owner}/${REPO.repo}/contents/${p}?ref=${REPO.branch}`; }
+
+async function ghGetFile(path){
+  const r = await fetch(ghUrl(path), {headers: ghHeaders()});
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error('GET ' + path + ' → ' + r.status);
+  const j = await r.json();
+  const content = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+  return {data: content, sha: j.sha, path: j.path};
 }
-async function setPw(pw){
-  localStorage.setItem(STORAGE.auth, await sha256(pw));
+async function ghPutFile(path, data, msg, sha){
+  const body = {
+    message: msg,
+    content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))),
+    branch: REPO.branch
+  };
+  if(sha) body.sha = sha;
+  const r = await fetch(ghUrl(path), {
+    method: 'PUT',
+    headers: {...ghHeaders(), 'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if(r.status===409) throw new Error('CONFLICT: file was modified on GitHub after your last pull (SHA mismatch). Please re-pull and retry.');
+  if(r.status===401) throw new Error('AUTH: token invalid or expired. Please re-sign in.');
+  if(r.status===403) throw new Error('FORBIDDEN: token lacks write permission on this repo.');
+  if(!r.ok){
+    const txt = await r.text();
+    throw new Error('PUT ' + path + ' → ' + r.status + ' ' + txt);
+  }
+  return await r.json();
+}
+async function ghListCommits(path){
+  const u = `${API}/repos/${REPO.owner}/${REPO.repo}/commits?path=${encodeURIComponent(path)}&sha=${REPO.branch}&per_page=50`;
+  const r = await fetch(u, {headers: ghHeaders()});
+  if(!r.ok) throw new Error('commits → ' + r.status);
+  return await r.json();
+}
+async function ghWhoAmI(){
+  const r = await fetch(API + '/user', {headers: ghHeaders()});
+  if(!r.ok) return null;
+  return await r.json();
 }
 
-/* ----------------- helpers ----------------- */
-function ncbiTaxUrl(taxid, name){
-  if(taxid && /^\d+$/.test(taxid)) return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${taxid}`;
-  return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name=${encodeURIComponent(name||'')}`;
+/* ----------------- Pull ----------------- */
+async function pull(force){
+  if(!state.pat && !force){
+    toast('Sign in first to pull from GitHub','err');
+    return;
+  }
+  toast('Pulling from GitHub…','info');
+  try{
+    // 1. index.json
+    const idx = await ghGetFile('data/index.json');
+    if(!idx) throw new Error('data/index.json not found on GitHub — has the repo been initialised?');
+    state.indexInfo = idx.data;
+    state.shaMap['data/index.json'] = idx.sha;
+    const ids = idx.data.records || [];
+
+    // 2. references.json
+    const refsFile = await ghGetFile('data/references.json');
+    if(refsFile){
+      state.refs = refsFile.data.items || [];
+      state.shaMap['data/references.json'] = refsFile.sha;
+    }else{
+      state.refs = [];
+    }
+
+    // 3. records (parallel)
+    const fetched = await Promise.all(ids.map(async id => {
+      const p = `data/records/${id}.json`;
+      const f = await ghGetFile(p);
+      if(!f) return null;
+      state.shaMap[p] = f.sha;
+      return f.data;
+    }));
+    state.data = fetched.filter(Boolean).map(r => ensureMeta(r));
+
+    saveLocal();
+    state.lastSync = new Date().toISOString();
+    saveLocal();
+    state.staged = {};
+    state.stagedRefs = null;
+    state.stagedIndex = null;
+    updateStatus();
+    renderTable();
+    populateHistScope();
+    toast('Pulled ' + state.data.length + ' records from GitHub','ok');
+  }catch(e){
+    toast('Pull failed: ' + e.message,'err');
+  }
 }
-function ncbiGenomeUrl(acc){
-  if(!acc) return '#';
-  return `https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(acc)}/`;
+
+/* ----------------- Save (stage locally) ----------------- */
+function openRec(id){
+  if(!state.isEditing){ toast('Please sign in first','err'); return; }
+  state.editingId = id;
+  const r = id ? state.data.find(x=>x.id===id) : null;
+  document.getElementById('mRecTitle').textContent = r ? 'Edit record · ' + r.id : 'Add record';
+  document.getElementById('fSym').value = r?.symbiont || '';
+  document.getElementById('fSymTax').value = r?.symbiontTaxid || '';
+  document.getElementById('fHost').value = r?.host || '';
+  document.getElementById('fHostTax').value = r?.hostTaxid || '';
+  document.getElementById('fLoc').value = r?.localization || 'E';
+  document.getElementById('fType').value = r?.symbiosisType || 'Gut';
+  document.getElementById('fFn').value = r?.hostFunction || '';
+  document.getElementById('fSymAcc').value = r?.symbiontAccession || '';
+  document.getElementById('fHostAcc').value = r?.hostAccession || '';
+  document.getElementById('fRef').value = r?.reference || '';
+  document.getElementById('fNote').value = r?.note || '';
+  document.getElementById('fCommit').value = '';
+  openModal('mRec');
 }
-function ncbiGenomeDownloadUrl(acc){
-  if(!acc) return '#';
-  return `https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/${encodeURIComponent(acc)}/download?include_annotation_type=GENOME_FASTA,GENOME_GFF`;
+function saveRec(){
+  if(!state.isEditing){ toast('Sign in first','err'); return; }
+  const f = id => (document.getElementById(id).value || '').trim();
+  const r = {
+    id: state.editingId || ('r' + String(Date.now()).slice(-5)),
+    symbiont: f('fSym'),
+    symbiontTaxid: f('fSymTax'),
+    host: f('fHost'),
+    hostTaxid: f('fHostTax'),
+    localization: document.getElementById('fLoc').value,
+    symbiosisType: document.getElementById('fType').value,
+    hostFunction: f('fFn'),
+    symbiontAccession: f('fSymAcc'),
+    hostAccession: f('fHostAcc'),
+    reference: f('fRef'),
+    note: f('fNote')
+  };
+  if(!r.symbiont || !r.host){ toast('Symbiont and host are required','err'); return; }
+  const msg = f('fCommit') || (state.editingId ? 'edit ' + r.id : 'add ' + r.id);
+
+  // Stage: store the new version + the old version (for diff display)
+  const oldR = state.editingId ? JSON.parse(JSON.stringify(state.data.find(x=>x.id===r.id) || null)) : null;
+  state.staged[r.id] = {old: oldR, new: r, msg: msg};
+
+  // Apply locally
+  if(state.editingId){
+    const idx = state.data.findIndex(x=>x.id===r.id);
+    if(idx>=0) state.data[idx] = ensureMeta({...state.data[idx], ...r});
+  }else{
+    state.data.push(ensureMeta(r));
+  }
+  saveLocal();
+  updateStatus();
+  renderTable();
+  closeModal('mRec');
+  toast('Staged for push: ' + r.id + ' (click "Push changes" to commit)','ok');
 }
-function doiUrl(doi){
-  if(!doi) return '#';
-  if(/^https?:/.test(doi)) return doi;
-  return `https://doi.org/${doi}`;
+function delRec(id){
+  if(!state.isEditing){ toast('Sign in first','err'); return; }
+  if(!confirm('Delete this record on next push?')) return;
+  const oldR = JSON.parse(JSON.stringify(state.data.find(x=>x.id===id) || null));
+  state.staged[id] = {old: oldR, new: null, msg: 'delete ' + id};
+  state.data = state.data.filter(x=>x.id!==id);
+  state.selected.delete(id);
+  saveLocal();
+  updateStatus();
+  renderTable();
+  updateSel();
+  toast('Staged deletion: ' + id,'ok');
 }
-function esc(s){
-  if(s==null) return '';
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ----------------- Push (commit all staged) ----------------- */
+function openPushModal(){
+  if(!state.isEditing){ toast('Sign in first','err'); return; }
+  const keys = Object.keys(state.staged);
+  const hasRefChanges = !!state.stagedRefs;
+  if(keys.length===0 && !hasRefChanges){ toast('No local changes to push','info'); return; }
+  const tb = document.getElementById('pushList');
+  const refBlock = hasRefChanges
+    ? `<div style="border:1px solid #000;padding:6px;margin-bottom:4px"><b>data/references.json</b> · EDIT · ${esc(state.refs.length)} references</div>`
+    : '';
+  tb.innerHTML = refBlock + keys.map(k => {
+    const s = state.staged[k];
+    const op = s.new === null ? '<span style="color:#c00">DELETE</span>' : (s.old ? 'EDIT' : '<span style="color:#0066cc">ADD</span>');
+    return `<div style="border:1px solid #000;padding:6px;margin-bottom:4px">
+      <b>${esc(s.new?.id || k)}</b> · ${op} · ${esc(s.msg)}
+      ${s.new ? `<div style="font-size:11px;color:#555;margin-top:2px">${esc(s.new.symbiont)} ↔ ${esc(s.new.host)}</div>` : ''}
+    </div>`;
+  }).join('');
+  const total = keys.length + (hasRefChanges?1:0);
+  document.getElementById('pushMsg').value = total === 1
+    ? (hasRefChanges ? 'update references' : (state.staged[keys[0]]?.msg || 'update 1 file'))
+    : 'batch update: ' + total + ' files';
+  openModal('mPush');
 }
-function getRefById(id){
-  if(id==null) return null;
-  const n = parseInt(String(id).trim(),10);
-  if(isNaN(n)) return null;
-  return state.refs.find(r=>r.id===n) || null;
+async function doPush(){
+  if(!state.isEditing){ toast('Sign in first','err'); return; }
+  const keys = Object.keys(state.staged);
+  const hasRefChanges = !!state.stagedRefs;
+  if(keys.length===0 && !hasRefChanges) return;
+  const msg = (document.getElementById('pushMsg').value || '').trim()
+              || ('update ' + (keys.length + (hasRefChanges?1:0)) + ' files');
+  document.getElementById('doPush').disabled = true;
+  let okCount = 0, fail = [];
+  try{
+    // 1. references.json if staged
+    if(hasRefChanges){
+      try{
+        const refsDoc = {updatedAt: new Date().toISOString(), updatedBy: state.user?.login || 'unknown', items: state.refs};
+        const path = 'data/references.json';
+        const cur = await ghGetFile(path);
+        await ghPutFile(path, refsDoc, msg, cur?.sha);
+        state.stagedRefs = null;
+        okCount++;
+      }catch(e){
+        fail.push({k: 'data/references.json', err: e.message});
+      }
+    }
+    // 2. record files
+    for(const k of keys){
+      const s = state.staged[k];
+      try{
+        if(s.new === null){
+          // delete
+          const path = 'data/records/' + k + '.json';
+          const cur = await ghGetFile(path);
+          if(!cur){ delete state.staged[k]; continue; }
+          const del = await fetch(ghUrl(path), {
+            method:'DELETE',
+            headers: {...ghHeaders(), 'Content-Type':'application/json'},
+            body: JSON.stringify({message: msg, sha: cur.sha, branch: REPO.branch})
+          });
+          if(!del.ok) throw new Error('DELETE → ' + del.status);
+          delete state.shaMap[path];
+          // remove from index.records
+          if(state.indexInfo && Array.isArray(state.indexInfo.records)){
+            state.indexInfo.records = state.indexInfo.records.filter(x => x !== k);
+            state.indexInfo.recordCount = state.indexInfo.records.length;
+            state.indexInfo.updatedAt = new Date().toISOString();
+            state.indexInfo.updatedBy = state.user?.login || 'unknown';
+            const idxFile = await ghGetFile('data/index.json');
+            await ghPutFile('data/index.json', state.indexInfo, msg, idxFile.sha);
+            state.shaMap['data/index.json'] = idxFile.sha; // refresh
+          }
+        }else{
+          // upsert
+          const r = ensureMeta({...s.new});
+          r._meta.modifiedBy = state.user?.login || 'unknown';
+          r._meta.modifiedAt = new Date().toISOString();
+          const path = 'data/records/' + r.id + '.json';
+          const cur = await ghGetFile(path);
+          const res = await ghPutFile(path, r, msg, cur?.sha);
+          state.shaMap[path] = res.content.sha;
+          r._meta.commitSha = res.content.sha;
+          // upsert in index
+          if(state.indexInfo && Array.isArray(state.indexInfo.records)){
+            if(!state.indexInfo.records.includes(r.id)){
+              state.indexInfo.records.push(r.id);
+              state.indexInfo.recordCount = state.indexInfo.records.length;
+            }
+            state.indexInfo.updatedAt = new Date().toISOString();
+            state.indexInfo.updatedBy = state.user?.login || 'unknown';
+            const idxFile = await ghGetFile('data/index.json');
+            await ghPutFile('data/index.json', state.indexInfo, msg, idxFile.sha);
+            state.shaMap['data/index.json'] = idxFile.sha;
+          }
+        }
+        delete state.staged[k];
+        okCount++;
+      }catch(e){
+        fail.push({k, err: e.message});
+      }
+    }
+    saveLocal();
+    updateStatus();
+    renderTable();
+    if(fail.length===0){
+      closeModal('mPush');
+      toast('Pushed ' + okCount + ' files to GitHub','ok');
+    }else{
+      toast('Pushed ' + okCount + ', ' + fail.length + ' failed: ' + fail.map(f=>f.k+' ('+f.err+')').join('; '), 'err');
+    }
+  }finally{
+    document.getElementById('doPush').disabled = false;
+  }
 }
-function locClass(l){
-  if(l==='E') return 'loc-E';
-  if(l==='I') return 'loc-I';
-  return 'loc-X';
+
+/* ----------------- Sign in / out ----------------- */
+async function doSignIn(){
+  const tok = (document.getElementById('patInput').value || '').trim();
+  if(!tok){ document.getElementById('patErr').textContent='Please paste a token'; document.getElementById('patErr').classList.add('show'); return; }
+  state.pat = tok;
+  localStorage.setItem(LS.pat, tok);
+  const me = await ghWhoAmI();
+  if(!me){ document.getElementById('patErr').textContent='Invalid token or network error'; document.getElementById('patErr').classList.add('show'); state.pat = null; localStorage.removeItem(LS.pat); return; }
+  const override = (document.getElementById('patName').value || '').trim();
+  state.user = {login: override || me.login, name: me.name, avatar: me.avatar_url};
+  localStorage.setItem(LS.user, JSON.stringify(state.user));
+  state.isEditing = true;
+  document.body.classList.add('editing');
+  document.getElementById('modeTxt').textContent = 'EDIT';
+  document.getElementById('modeTxt').className = 'mode rw';
+  document.getElementById('btnSignIn').textContent = 'Sign out (' + state.user.login + ')';
+  closeModal('mSignIn');
+  updateStatus();
+  toast('Signed in as ' + state.user.login,'ok');
+  // auto-pull
+  await pull(true);
+}
+function signOut(){
+  if(!confirm('Sign out? Local staged changes are kept until you sign in again.')) return;
+  state.pat = null;
+  state.user = null;
+  state.isEditing = false;
+  localStorage.removeItem(LS.pat);
+  localStorage.removeItem(LS.user);
+  document.body.classList.remove('editing');
+  document.getElementById('modeTxt').textContent = 'READ-ONLY';
+  document.getElementById('modeTxt').className = 'mode ro';
+  document.getElementById('btnSignIn').textContent = 'Sign in (GitHub)';
+  updateStatus();
+  toast('Signed out','info');
+}
+
+/* ----------------- Status ----------------- */
+function updateStatus(){
+  const cs = document.getElementById('connState');
+  const cu = document.getElementById('connUser');
+  const ls = document.getElementById('lastSync');
+  if(state.pat && state.user){
+    cs.innerHTML = '<span class="ok">Connected</span>';
+    cu.innerHTML = ' as <span class="user">' + esc(state.user.login) + '</span>';
+  }else{
+    cs.innerHTML = '<span class="off">Not connected</span>';
+    cu.textContent = '';
+  }
+  ls.textContent = state.lastSync ? new Date(state.lastSync).toLocaleString() : '—';
+  const n = Object.keys(state.staged).length;
+  const ps = document.getElementById('btnPush');
+  ps.textContent = n>0 ? ('Push changes ('+n+')') : 'Push changes';
+  ps.disabled = !state.isEditing;
+  document.getElementById('btnPull').disabled = !state.isEditing;
+  document.getElementById('btnSignIn').textContent = state.pat
+    ? 'Sign out (' + (state.user?.login || '?') + ')'
+    : 'Sign in (GitHub)';
 }
 
 /* ----------------- table render ----------------- */
@@ -599,7 +1041,8 @@ function filtered(){
       (r.hostAccession||'').toLowerCase().includes(q) ||
       (r.hostFunction||'').toLowerCase().includes(q) ||
       (r.note||'').toLowerCase().includes(q) ||
-      (r.reference||'').toLowerCase().includes(q)
+      (r.reference||'').toLowerCase().includes(q) ||
+      (r._meta?.modifiedBy||'').toLowerCase().includes(q)
     );
   }
   if(f.loc) arr = arr.filter(r => r.localization === f.loc);
@@ -644,11 +1087,23 @@ function renderTable(){
     const fns = (r.hostFunction||'').split(',').map(s=>s.trim()).filter(Boolean)
       .map(s=>`<span class="tag">${esc(s)}</span>`).join('');
     const checked = state.selected.has(r.id) ? 'checked' : '';
+    const dirty = state.staged[r.id] ? ' dirty' : '';
+    const m = r._meta || {};
+    const metaLine = (m.modifiedBy || m.modifiedAt)
+      ? `<div class="meta-line">last edited by <span class="who">${esc(m.modifiedBy || 'unknown')}</span> · ${esc(m.modifiedAt ? m.modifiedAt.replace('T',' ').replace(/\.\d+Z$/,' UTC') : '')}${m.commitSha ? ' · <a class="sha" href="https://github.com/'+REPO.owner+'/'+REPO.repo+'/commit/'+m.commitSha+'" target="_blank">'+m.commitSha.slice(0,7)+'</a>' : ''}</div>`
+      : '';
     return `
-      <tr data-id="${r.id}" class="${state.selected.has(r.id)?'selected':''}">
+      <tr data-id="${r.id}" class="${state.selected.has(r.id)?'selected':''}${dirty}">
         <td class="col-ck"><input type="checkbox" class="ck" ${checked}></td>
-        <td><a href="${symUrl}" target="_blank" rel="noopener" class="sci" title="NCBI Taxonomy">${esc(r.symbiont)}</a></td>
-        <td><a href="${hostUrl}" target="_blank" rel="noopener" title="NCBI Taxonomy">${esc(r.host)}</a></td>
+        <td>
+          <a href="${symUrl}" target="_blank" rel="noopener" class="sci" title="NCBI Taxonomy">${esc(r.symbiont)}</a>
+          ${r.symbiontTaxid ? `<a class="acc" href="${symUrl}" target="_blank" title="TaxID ${esc(r.symbiontTaxid)}">${esc(r.symbiontTaxid)}</a>` : ''}
+          ${metaLine}
+        </td>
+        <td>
+          <a href="${hostUrl}" target="_blank" rel="noopener" title="NCBI Taxonomy">${esc(r.host)}</a>
+          ${r.hostTaxid ? `<a class="acc" href="${hostUrl}" target="_blank" title="TaxID ${esc(r.hostTaxid)}">${esc(r.hostTaxid)}</a>` : ''}
+        </td>
         <td class="col-loc"><span class="tag ${locClass(r.localization)}">${esc(r.localization||'')}</span></td>
         <td>${esc(r.symbiosisType||'')}</td>
         <td>${fns}</td>
@@ -696,22 +1151,31 @@ function downloadBlob(content, filename, type){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 function exportCSV(){
-  const headers = ['id','symbiont','symbiontTaxid','host','hostTaxid','localization','symbiosisType','hostFunction','symbiontAccession','hostAccession','reference','note'];
+  const headers = ['id','symbiont','symbiontTaxid','host','hostTaxid','localization','symbiosisType','hostFunction','symbiontAccession','hostAccession','reference','note','modifiedBy','modifiedAt','commitSha'];
   const rows = [headers.join(',')];
   state.data.forEach(r=>{
-    rows.push(headers.map(h=>{
+    rows.push(headers.map(h => {
+      if(h==='modifiedBy') return csvEsc(r._meta?.modifiedBy || '');
+      if(h==='modifiedAt') return csvEsc(r._meta?.modifiedAt || '');
+      if(h==='commitSha')  return csvEsc(r._meta?.commitSha  || '');
       let v = r[h] == null ? '' : String(r[h]);
-      if(/[",\n]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
-      return v;
+      return csvEsc(v);
     }).join(','));
   });
   downloadBlob(rows.join('\n'), 'symbiont_database.csv', 'text/csv;charset=utf-8');
   toast('CSV downloaded','ok');
 }
+function csvEsc(v){
+  if(v==null) return '';
+  v = String(v);
+  if(/[",\n]/.test(v)) return '"' + v.replace(/"/g,'""') + '"';
+  return v;
+}
 function exportJSON(){
   const obj = {
     description: 'Symbiont Database — curated insect-bacterium symbioses',
     exportedAt: new Date().toISOString(),
+    exportedBy: state.user?.login || 'anonymous',
     references: state.refs,
     records: state.data
   };
@@ -747,6 +1211,7 @@ tr:hover td{background:#e8f0ff}
 .acc{font-size:11px;color:#0066cc}
 .ref-link{color:#0066cc;text-decoration:underline}
 .acc.empty{color:#999}
+.meta{font-size:10px;color:#666;margin-top:2px}
 .box{border:1px solid #000;padding:8px;margin-top:16px}
 .box h2{font-size:13px;margin-bottom:6px}
 input.search{padding:4px 6px;border:1px solid #000;width:280px;margin-right:8px}
@@ -764,7 +1229,7 @@ select{padding:4px 6px;border:1px solid #000}
 <table id="tbl">
 <thead><tr>
   <th>Symbiont</th><th>Host</th><th>Loc</th><th>Type</th><th>Function</th>
-  <th>Symbiont accession</th><th>Host accession</th><th>Reference</th>
+  <th>Symbiont accession</th><th>Host accession</th><th>Reference</th><th>Last edited</th>
 </tr></thead>
 <tbody></tbody>
 </table>
@@ -785,17 +1250,19 @@ function row(r){
     const ref=getRefById(s);
     if(ref){return '<a class="ref-link" href="'+doi(ref.doi)+'" target="_blank">'+esc(s)+'</a>';}
     return '<span style="color:#c00">'+esc(s)+'?</span>';
-  }).join(', ')||'<span style="color:#999">—</span>';
+  }).join(', ')||'<span class="acc empty">—</span>';
   const fns=(r.hostFunction||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>'<span class="tag">'+esc(s)+'</span>').join('');
-  return '<tr data-q="'+esc(((r.symbiont||'')+' '+(r.host||'')+' '+(r.symbiontAccession||'')+' '+(r.hostAccession||'')+' '+(r.hostFunction||'')+' '+(r.note||'')+' '+(r.reference||'')).toLowerCase())+'">'
-    +'<td><a class="sci" href="'+ncbiTax(r.symbiontTaxid,r.symbiont)+'" target="_blank">'+esc(r.symbiont)+'</a></td>'
+  const meta=(r._meta&&(r._meta.modifiedBy||r._meta.modifiedAt))?'<div class="meta">by '+esc(r._meta.modifiedBy||'?')+' · '+esc((r._meta.modifiedAt||'').replace('T',' ').replace(/\\.\\d+Z$/,''))+'</div>':'';
+  return '<tr data-q="'+esc(((r.symbiont||'')+' '+(r.host||'')+' '+(r.symbiontAccession||'')+' '+(r.hostAccession||'')+' '+(r.hostFunction||'')+' '+(r.note||'')+' '+(r.reference||'')+' '+(r._meta&&r._meta.modifiedBy||'')).toLowerCase())+'">'
+    +'<td><a class="sci" href="'+ncbiTax(r.symbiontTaxid,r.symbiont)+'" target="_blank">'+esc(r.symbiont)+'</a>'+meta+'</td>'
     +'<td><a href="'+ncbiTax(r.hostTaxid,r.host)+'" target="_blank">'+esc(r.host)+'</a></td>'
     +'<td>'+esc(r.localization||'')+'</td>'
     +'<td>'+esc(r.symbiosisType||'')+'</td>'
     +'<td>'+fns+'</td>'
     +'<td>'+(r.symbiontAccession?'<a class="acc" href="'+ncbiG(r.symbiontAccession)+'" target="_blank">'+esc(r.symbiontAccession)+'</a>':'<span class="acc empty">—</span>')+'</td>'
     +'<td>'+(r.hostAccession?'<a class="acc" href="'+ncbiG(r.hostAccession)+'" target="_blank">'+esc(r.hostAccession)+'</a>':'<span class="acc empty">—</span>')+'</td>'
-    +'<td>'+refs+'</td></tr>';
+    +'<td>'+refs+'</td>'
+    +'<td>'+esc((r._meta&&r._meta.modifiedBy)||'')+'</td></tr>';
 }
 function applyFilters(){
   const q=document.getElementById('q').value.toLowerCase();
@@ -821,93 +1288,44 @@ document.getElementById('refsBody').innerHTML = DATA.refs.map(r=>
 
 /* ----------------- import JSON ----------------- */
 function importJSON(file){
+  if(!state.isEditing){ toast('Sign in first','err'); return; }
   const reader = new FileReader();
   reader.onload = e => {
     try{
       const obj = JSON.parse(e.target.result);
       const recs = obj.records || obj;
       if(!Array.isArray(recs)) throw new Error('Invalid JSON format');
-      if(!confirm('Import ' + recs.length + ' records and replace the current data?')) return;
-      state.data = recs.map((r,i)=>({
-        id: r.id || 'imp_'+Date.now()+'_'+i,
-        symbiont: r.symbiont || '',
-        symbiontTaxid: r.symbiontTaxid || '',
-        host: r.host || '',
-        hostTaxid: r.hostTaxid || '',
-        localization: r.localization || 'E',
-        hostFunction: r.hostFunction || '',
-        symbiosisType: r.symbiosisType || 'Gut',
-        symbiontAccession: r.symbiontAccession || '',
-        hostAccession: r.hostAccession || '',
-        reference: r.reference || '',
-        note: r.note || ''
-      }));
-      if(Array.isArray(obj.refs)){ state.refs = obj.refs; saveRefs(); }
-      saveData();
+      if(!confirm('Import ' + recs.length + ' records? They will be staged for push to GitHub.')) return;
+      recs.forEach((r,i) => {
+        const id = r.id || ('imp_' + Date.now() + '_' + i);
+        const newR = ensureMeta({
+          id,
+          symbiont: r.symbiont || '',
+          symbiontTaxid: r.symbiontTaxid || '',
+          host: r.host || '',
+          hostTaxid: r.hostTaxid || '',
+          localization: r.localization || 'E',
+          hostFunction: r.hostFunction || '',
+          symbiosisType: r.symbiosisType || 'Gut',
+          symbiontAccession: r.symbiontAccession || '',
+          hostAccession: r.hostAccession || '',
+          reference: r.reference || '',
+          note: r.note || ''
+        });
+        const oldR = state.data.find(x=>x.id===id) ? JSON.parse(JSON.stringify(state.data.find(x=>x.id===id))) : null;
+        state.staged[id] = {old: oldR, new: newR, msg: 'import ' + id};
+        const idx = state.data.findIndex(x=>x.id===id);
+        if(idx>=0) state.data[idx] = newR;
+        else state.data.push(newR);
+      });
+      if(Array.isArray(obj.refs)) state.refs = obj.refs;
+      saveLocal();
+      updateStatus();
       renderTable();
-      toast('Imported ' + recs.length + ' records','ok');
+      toast('Imported ' + recs.length + ' records (staged for push)','ok');
     }catch(err){ toast('Import failed: '+err.message, 'err'); }
   };
   reader.readAsText(file);
-}
-
-/* ----------------- record CRUD ----------------- */
-function openRec(id){
-  if(!state.isEditing){ toast('Please sign in first','err'); return; }
-  state.editingId = id;
-  const r = id ? state.data.find(x=>x.id===id) : null;
-  document.getElementById('mRecTitle').textContent = r ? 'Edit record' : 'Add record';
-  document.getElementById('fSym').value = r?.symbiont || '';
-  document.getElementById('fSymTax').value = r?.symbiontTaxid || '';
-  document.getElementById('fHost').value = r?.host || '';
-  document.getElementById('fHostTax').value = r?.hostTaxid || '';
-  document.getElementById('fLoc').value = r?.localization || 'E';
-  document.getElementById('fType').value = r?.symbiosisType || 'Gut';
-  document.getElementById('fFn').value = r?.hostFunction || '';
-  document.getElementById('fSymAcc').value = r?.symbiontAccession || '';
-  document.getElementById('fHostAcc').value = r?.hostAccession || '';
-  document.getElementById('fRef').value = r?.reference || '';
-  document.getElementById('fNote').value = r?.note || '';
-  openModal('mRec');
-}
-function saveRec(){
-  const r = {
-    symbiont: document.getElementById('fSym').value.trim(),
-    symbiontTaxid: document.getElementById('fSymTax').value.trim(),
-    host: document.getElementById('fHost').value.trim(),
-    hostTaxid: document.getElementById('fHostTax').value.trim(),
-    localization: document.getElementById('fLoc').value,
-    hostFunction: document.getElementById('fFn').value.trim(),
-    symbiosisType: document.getElementById('fType').value,
-    symbiontAccession: document.getElementById('fSymAcc').value.trim(),
-    hostAccession: document.getElementById('fHostAcc').value.trim(),
-    reference: document.getElementById('fRef').value.trim(),
-    note: document.getElementById('fNote').value.trim()
-  };
-  if(!r.symbiont || !r.host){
-    toast('Symbiont and host are required','err');
-    return;
-  }
-  if(state.editingId){
-    const idx = state.data.findIndex(x=>x.id===state.editingId);
-    if(idx>=0) state.data[idx] = {...state.data[idx], ...r};
-  }else{
-    r.id = 'new_'+Date.now();
-    state.data.push(r);
-  }
-  saveData();
-  renderTable();
-  closeModal('mRec');
-  toast('Saved','ok');
-}
-function delRec(id){
-  if(!confirm('Delete this record?')) return;
-  state.data = state.data.filter(x=>x.id!==id);
-  state.selected.delete(id);
-  saveData();
-  renderTable();
-  updateSel();
-  toast('Deleted','ok');
 }
 
 /* ----------------- references ----------------- */
@@ -932,7 +1350,10 @@ function renderRefs(){
       }else{
         state.refs[i][f] = e.target.value;
       }
-      saveRefs();
+      // stage references.json for the next push
+      state.stagedRefs = {snapshot: JSON.parse(JSON.stringify(state.refs)), msg: 'update references'};
+      saveLocal();
+      updateStatus();
       renderTable();
     });
   });
@@ -941,7 +1362,9 @@ function renderRefs(){
       const i = parseInt(btn.dataset.del,10);
       if(!confirm('Delete this reference?')) return;
       state.refs.splice(i,1);
-      saveRefs();
+      state.stagedRefs = {snapshot: JSON.parse(JSON.stringify(state.refs)), msg: 'update references'};
+      saveLocal();
+      updateStatus();
       renderRefs();
       renderTable();
     });
@@ -950,62 +1373,102 @@ function renderRefs(){
 function addRef(){
   const maxId = state.refs.reduce((m,r)=>Math.max(m, r.id||0), 0);
   state.refs.push({id: maxId+1, doi:'', note:''});
-  saveRefs();
+  state.stagedRefs = {snapshot: JSON.parse(JSON.stringify(state.refs)), msg: 'add reference'};
+  saveLocal();
+  updateStatus();
   renderRefs();
   renderTable();
 }
 
-/* ----------------- login ----------------- */
-async function doLogin(){
-  const pw = document.getElementById('loginPw').value;
-  if(!pw) return;
-  if(await verifyPw(pw)){
-    state.isEditing = true;
-    sessionStorage.setItem('symbiont:editing','1');
-    document.getElementById('loginPw').value = '';
-    document.getElementById('loginErr').classList.remove('show');
-    closeModal('mLogin');
-    document.body.classList.add('editing');
-    document.getElementById('modeTxt').textContent = 'EDIT';
-    document.getElementById('modeTxt').className = 'mode rw';
-    document.getElementById('btnLogin').textContent = 'Sign out / change pw';
-    renderTable();
-    toast('Edit mode active','ok');
-  }else{
-    document.getElementById('loginErr').classList.add('show');
+/* ----------------- history modal ----------------- */
+function populateHistScope(){
+  const sel = document.getElementById('histScope');
+  const cur = sel.value;
+  sel.innerHTML = '';
+  // index.json + references.json + each record
+  const opts = ['data/index.json', 'data/references.json']
+    .concat(state.data.map(r => 'data/records/' + r.id + '.json'));
+  sel.innerHTML = opts.map(p => `<option value="${p}">${p}</option>`).join('');
+  if(cur && opts.includes(cur)) sel.value = cur;
+}
+async function openHistory(path){
+  populateHistScope();
+  if(path) document.getElementById('histScope').value = path;
+  openModal('mHist');
+  const p = document.getElementById('histScope').value;
+  document.getElementById('histPath').textContent = p;
+  const body = document.getElementById('histBody');
+  body.textContent = 'Loading…';
+  try{
+    if(!state.pat){
+      body.innerHTML = '<p style="color:#c00">Sign in to view commit history (GitHub API requires authentication for higher rate limits).</p>';
+      return;
+    }
+    const commits = await ghListCommits(p);
+    if(!Array.isArray(commits) || commits.length===0){
+      body.innerHTML = '<p style="color:#555">No commits yet for this path.</p>';
+      return;
+    }
+    body.innerHTML = `<table class="hist-table">
+      <thead><tr><th style="width:90px">SHA</th><th style="width:140px">Author</th><th style="width:160px">Date</th><th>Message</th></tr></thead>
+      <tbody>${commits.map(c => `<tr>
+        <td><a class="sha" href="${c.html_url}" target="_blank">${esc(c.sha.slice(0,7))}</a></td>
+        <td>${esc(c.commit.author.name)} <span style="color:#999">(@${esc(c.author?.login || '?')})</span></td>
+        <td>${esc(c.commit.author.date.replace('T',' ').replace(/\.\d+Z$/,' UTC'))}</td>
+        <td><span class="msg">${esc(c.commit.message.split('\n')[0])}</span></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }catch(e){
+    body.innerHTML = '<p style="color:#c00">Failed: ' + esc(e.message) + '</p>';
   }
 }
-function logout(){
-  state.isEditing = false;
-  sessionStorage.removeItem('symbiont:editing');
-  document.body.classList.remove('editing');
-  document.getElementById('modeTxt').textContent = 'READ-ONLY';
-  document.getElementById('modeTxt').className = 'mode ro';
-  document.getElementById('btnLogin').textContent = 'Sign In';
-  renderTable();
-  toast('Signed out','info');
+
+/* ----------------- helpers ----------------- */
+function ncbiTaxUrl(taxid, name){
+  if(taxid && /^\d+$/.test(taxid)) return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${taxid}`;
+  return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name=${encodeURIComponent(name||'')}`;
 }
-async function changePwFlow(){
-  if(!state.isEditing){
-    openModal('mLogin');
-    return;
-  }
-  document.getElementById('loginPwRow').style.display = 'block';
-  openModal('mLogin');
+function ncbiGenomeUrl(acc){
+  if(!acc) return '#';
+  return `https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(acc)}/`;
 }
-async function saveNewPw(){
-  const nw = document.getElementById('newPw').value;
-  const nw2 = document.getElementById('newPw2').value;
-  const err = document.getElementById('newPwErr');
-  if(nw.length<8){ err.textContent='New password must be at least 8 characters'; err.classList.add('show'); return; }
-  if(nw!==nw2){ err.textContent='Passwords do not match'; err.classList.add('show'); return; }
-  await setPw(nw);
-  err.classList.remove('show');
-  document.getElementById('newPw').value='';
-  document.getElementById('newPw2').value='';
-  document.getElementById('loginPwRow').style.display='none';
-  closeModal('mLogin');
-  toast('Password updated','ok');
+function ncbiGenomeDownloadUrl(acc){
+  if(!acc) return '#';
+  return `https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/${encodeURIComponent(acc)}/download?include_annotation_type=GENOME_FASTA,GENOME_GFF`;
+}
+function doiUrl(doi){
+  if(!doi) return '#';
+  if(/^https?:/.test(doi)) return doi;
+  return `https://doi.org/${doi}`;
+}
+function esc(s){
+  if(s==null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getRefById(id){
+  if(id==null) return null;
+  const n = parseInt(String(id).trim(),10);
+  if(isNaN(n)) return null;
+  return state.refs.find(r=>r.id===n) || null;
+}
+function locClass(l){
+  if(l==='E') return 'loc-E';
+  if(l==='I') return 'loc-I';
+  return 'loc-X';
+}
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+function toast(msg, type='info'){
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type||'info');
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 4500);
 }
 
 /* ----------------- selection ops ----------------- */
@@ -1046,24 +1509,6 @@ async function downloadGenomes(kind){
   toast('Opened ' + items.length + ' NCBI download pages','ok');
 }
 
-/* ----------------- modal ----------------- */
-function openModal(id){
-  document.getElementById(id).classList.add('open');
-}
-function closeModal(id){
-  document.getElementById(id).classList.remove('open');
-}
-
-/* ----------------- toast ----------------- */
-function toast(msg, type='info'){
-  const c = document.getElementById('toasts');
-  const el = document.createElement('div');
-  el.className = 'toast ' + (type||'info');
-  el.textContent = msg;
-  c.appendChild(el);
-  setTimeout(()=>{ el.remove(); }, 3500);
-}
-
 /* ----------------- events ----------------- */
 function wireEvents(){
   document.getElementById('q').addEventListener('input', e => { state.filters.q = e.target.value; renderTable(); });
@@ -1098,24 +1543,54 @@ function wireEvents(){
 
   document.getElementById('tbody').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]');
-    if(!b) return;
-    const id = b.closest('tr').dataset.id;
-    if(b.dataset.act==='edit') openRec(id);
-    else delRec(id);
+    if(b){
+      const id = b.closest('tr').dataset.id;
+      if(b.dataset.act==='edit') openRec(id);
+      else delRec(id);
+      return;
+    }
+    // history link click: a.sha in row
+    if(e.target.matches('a.sha')) return;
   });
 
-  document.getElementById('btnLogin').addEventListener('click', () => {
-    if(state.isEditing){
-      if(confirm('Sign out of edit mode?')) logout();
-      else { changePwFlow(); }
-    }else{
-      document.getElementById('loginPwRow').style.display='none';
-      openModal('mLogin');
-    }
+  document.getElementById('btnSignIn').addEventListener('click', () => {
+    if(state.pat){ signOut(); return; }
+    document.getElementById('patInput').value = '';
+    document.getElementById('patName').value = '';
+    document.getElementById('patErr').classList.remove('show');
+    document.getElementById('oauthCallback').textContent = location.origin + location.pathname;
+    openModal('mSignIn');
   });
+  document.getElementById('btnPull').addEventListener('click', () => pull(true));
+  document.getElementById('btnPush').addEventListener('click', openPushModal);
+  document.getElementById('btnHistory').addEventListener('click', () => openHistory());
   document.getElementById('btnRefs').addEventListener('click', () => { renderRefs(); openModal('mRefs'); });
   document.getElementById('btnAdd').addEventListener('click', () => openRec(null));
-  document.getElementById('openRefs2').addEventListener('click', () => { renderRefs(); openModal('mRefs'); });
+  document.getElementById('openHistory2').addEventListener('click', () => openHistory());
+
+  document.getElementById('tabPat').addEventListener('click', () => {
+    document.getElementById('tabPat').classList.add('active');
+    document.getElementById('tabOAuth').classList.remove('active');
+    document.getElementById('panePat').classList.add('active');
+    document.getElementById('paneOAuth').classList.remove('active');
+  });
+  document.getElementById('tabOAuth').addEventListener('click', () => {
+    document.getElementById('tabOAuth').classList.add('active');
+    document.getElementById('tabPat').classList.remove('active');
+    document.getElementById('panePat').classList.remove('active');
+    document.getElementById('paneOAuth').classList.add('active');
+  });
+  document.getElementById('oauthStart').addEventListener('click', () => {
+    const cid = (document.getElementById('oauthClientId').value || '').trim();
+    if(!cid){ toast('Please paste a GitHub OAuth Client ID','err'); return; }
+    const redirect = encodeURIComponent(location.origin + location.pathname);
+    const scope = encodeURIComponent('repo');
+    const url = `https://github.com/login/oauth/authorize?client_id=${cid}&redirect_uri=${redirect}&scope=${scope}&state=symbiont`;
+    toast('Redirecting to GitHub…','info');
+    setTimeout(() => location.href = url, 600);
+  });
+
+  document.getElementById('histScope').addEventListener('change', () => openHistory());
 
   document.getElementById('btnExportHTML').addEventListener('click', exportHTML);
   document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
@@ -1135,11 +1610,11 @@ function wireEvents(){
   document.getElementById('opDownloadSymGenomes').addEventListener('click', () => downloadGenomes('sym'));
   document.getElementById('opDownloadHostGenomes').addEventListener('click', () => downloadGenomes('host'));
 
-  document.getElementById('doLogin').addEventListener('click', doLogin);
-  document.getElementById('loginPw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
-  document.getElementById('savePw').addEventListener('click', saveNewPw);
+  document.getElementById('doSignIn').addEventListener('click', doSignIn);
+  document.getElementById('patInput').addEventListener('keydown', e => { if(e.key==='Enter') doSignIn(); });
   document.getElementById('saveRec').addEventListener('click', saveRec);
   document.getElementById('addRef').addEventListener('click', addRef);
+  document.getElementById('doPush').addEventListener('click', doPush);
 
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.modalbg').forEach(bd => {
@@ -1151,18 +1626,58 @@ function wireEvents(){
 }
 
 /* ----------------- init ----------------- */
-(async function init(){
-  await ensureAuthHash();
-  if(sessionStorage.getItem('symbiont:editing')==='1'){
+(function init(){
+  loadLocal();
+  if(state.pat && state.user){
     state.isEditing = true;
     document.body.classList.add('editing');
     document.getElementById('modeTxt').textContent = 'EDIT';
     document.getElementById('modeTxt').className = 'mode rw';
-    document.getElementById('btnLogin').textContent = 'Sign out / change pw';
   }
   wireEvents();
+  populateHistScope();
+  updateStatus();
   renderTable();
   updateSel();
+
+  // If we have a stored PAT, refresh whoami in background
+  if(state.pat){
+    ghWhoAmI().then(me => {
+      if(me){
+        const override = state.user?.login;
+        if(!override){
+          state.user = {login: me.login, name: me.name, avatar: me.avatar_url};
+          localStorage.setItem(LS.user, JSON.stringify(state.user));
+        }
+        updateStatus();
+        toast('Welcome back, ' + (state.user?.login || me.login),'ok');
+      }
+    }).catch(()=>{});
+  }else{
+    // No PAT: try to silently load data/ from public GitHub (no auth, low rate limit)
+    fetch(`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/index.json`)
+      .then(r => r.ok ? r.json() : null)
+      .then(idx => {
+        if(!idx) return;
+        state.indexInfo = idx;
+        const ids = idx.records || [];
+        return Promise.all(ids.map(id =>
+          fetch(`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/data/records/${id}.json`)
+            .then(r => r.ok ? r.json() : null)
+        ));
+      })
+      .then(recs => {
+        if(!recs) return;
+        const good = recs.filter(Boolean);
+        if(good.length>0){
+          state.data = good.map(r => ensureMeta(r));
+          saveLocal();
+          renderTable();
+          toast('Loaded ' + good.length + ' records from public GitHub (sign in to edit)','info');
+        }
+      })
+      .catch(()=>{});
+  }
 })();
 </script>
 </body>

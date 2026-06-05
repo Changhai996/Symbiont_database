@@ -1,0 +1,19 @@
+{
+  "id": "r37",
+  "symbiont": "Westeberhardia cardiocondylae",
+  "symbiontTaxid": "",
+  "host": "Cardiocondyla obscurior",
+  "hostTaxid": "",
+  "localization": "I",
+  "symbiosisType": "Endosymbiont",
+  "hostFunction": "Nutrition",
+  "symbiontAccession": "",
+  "hostAccession": "",
+  "reference": "",
+  "note": "",
+  "_meta": {
+    "modifiedBy": "Changhai996",
+    "modifiedAt": "2025-06-05T00:00:00Z",
+    "note": "Initial import"
+  }
+}
