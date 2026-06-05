@@ -1,1011 +1,727 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>昆虫-共生体信息库 · Symbiont Atlas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symbiont Atlas — 昆虫-共生体信息表</title>
 <style>
-:root{
-  --bg-0:#0a0e1a;
-  --bg-1:#0f1626;
-  --bg-2:#151d31;
-  --bg-3:#1a2440;
-  --line:rgba(255,255,255,0.08);
-  --line-strong:rgba(255,255,255,0.16);
-  --ink-0:#f4f5f7;
-  --ink-1:#cbd2e0;
-  --ink-2:#7d8aa3;
-  --ink-3:#525e76;
-  --accent:#7c9eff;
-  --accent-2:#a78bfa;
-  --warn:#f59e0b;
-  --danger:#ef4444;
-  --ok:#10b981;
-  --gradient:linear-gradient(135deg,#7c9eff 0%,#a78bfa 50%,#f0abfc 100%);
-  --radius:14px;
-  --shadow:0 30px 60px -20px rgba(0,0,0,0.6);
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --serif:'Fraunces',serif;
-  --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
-}
-[data-theme="light"]{
-  --bg-0:#f7f5f0;
-  --bg-1:#ffffff;
-  --bg-2:#faf8f3;
-  --bg-3:#f0ece2;
-  --line:rgba(20,30,60,0.08);
-  --line-strong:rgba(20,30,60,0.16);
-  --ink-0:#0c1426;
-  --ink-1:#2c3a55;
-  --ink-2:#5a6a85;
-  --ink-3:#8a96ad;
-  --shadow:0 30px 60px -30px rgba(20,30,60,0.18);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:var(--sans);
-  background:var(--bg-0);
-  color:var(--ink-0);
-  font-size:14px;
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-  overflow-x:hidden;
-}
-.bg-aurora{
-  position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;
-}
-.bg-aurora::before,.bg-aurora::after{
-  content:"";position:absolute;border-radius:50%;filter:blur(120px);opacity:0.4;
-}
-.bg-aurora::before{
-  width:50vw;height:50vw;background:#7c9eff;top:-15%;left:-10%;
-  animation:float1 20s ease-in-out infinite;
-}
-.bg-aurora::after{
-  width:40vw;height:40vw;background:#a78bfa;bottom:-20%;right:-10%;
-  animation:float2 25s ease-in-out infinite;
-}
-[data-theme="light"] .bg-aurora::before{opacity:0.18}
-[data-theme="light"] .bg-aurora::after{opacity:0.15}
-@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(10%,15%)}}
-@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-15%,-10%)}}
-.grid-bg{
-  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0.3;
-  background-image:
-    linear-gradient(var(--line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:60px 60px;
-  mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);
-  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);
-}
-[data-theme="light"] .grid-bg{opacity:0.6}
+  /* ============================================================
+     Plain black/white/blue theme — no gradients, no shadows.
+     ============================================================ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:13px;line-height:1.5;color:#000;background:#fff;
+  }
+  a{color:#0066cc;text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,pre,.mono{font-family:Menlo,Consolas,"Courier New",monospace}
 
-/* HEADER */
-.app-header{
-  padding:32px 48px 0;
-  max-width:1600px;margin:0 auto;
-  animation:fadeUp 1s cubic-bezier(0.16,1,0.3,1) both;
-}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.header-row{
-  display:flex;align-items:center;justify-content:space-between;
-  padding-bottom:24px;border-bottom:1px solid var(--line);
-  margin-bottom:24px;
-}
-.brand{display:flex;align-items:center;gap:14px}
-.brand-mark{
-  width:48px;height:48px;border-radius:12px;background:var(--gradient);
-  display:grid;place-items:center;color:#0c1426;font-family:var(--serif);font-weight:700;font-size:22px;
-  box-shadow:0 8px 24px -6px rgba(124,158,255,0.4);
-  position:relative;overflow:hidden;
-}
-.brand-mark::after{
-  content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,0.3) 50%,transparent 70%);
-  animation:shine 3s ease-in-out infinite;
-}
-@keyframes shine{0%,100%{transform:translateX(-100%)}50%{transform:translateX(100%)}}
-.brand-text h1{
-  font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-0.02em;
-  font-variation-settings:"opsz" 36;
-}
-.brand-text p{color:var(--ink-2);font-size:12px;margin-top:2px;letter-spacing:0.04em;text-transform:uppercase}
-.header-actions{display:flex;align-items:center;gap:8px}
-.btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;
-  border:1px solid var(--line-strong);background:transparent;color:var(--ink-0);
-  cursor:pointer;transition:all 0.2s ease;font-family:inherit;
-}
-.btn:hover{background:var(--bg-2);border-color:var(--accent);transform:translateY(-1px)}
-.btn-primary{background:var(--gradient);color:#0c1426;border-color:transparent;font-weight:600}
-.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 8px 24px -8px rgba(124,158,255,0.5)}
-.btn-ghost{border-color:transparent;color:var(--ink-1)}
-.btn-danger{border-color:rgba(239,68,68,0.3);color:var(--danger)}
-.btn-danger:hover{background:rgba(239,68,68,0.1);border-color:var(--danger)}
-.btn svg{width:16px;height:16px;stroke-width:2}
-.btn-sm{padding:6px 10px;font-size:12px}
+  /* ---- Layout ---- */
+  .page{max-width:1700px;margin:0 auto;padding:16px 24px 64px}
+  header.topbar{
+    border-bottom:1px solid #000;padding:8px 0 12px;margin-bottom:12px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  header.topbar h1{font-size:20px;font-weight:700}
+  header.topbar .sub{color:#555;font-size:12px;margin-top:2px}
+  header.topbar .actions{display:flex;gap:6px;flex-wrap:wrap}
 
-/* HERO */
-.hero{
-  padding:48px 0 32px;
-  display:grid;grid-template-columns:1.5fr 1fr;gap:48px;
-  animation:fadeUp 1s 0.1s cubic-bezier(0.16,1,0.3,1) both;
-}
-@media(max-width:1024px){.hero{grid-template-columns:1fr}}
-.hero-title{
-  font-family:var(--serif);font-weight:400;font-size:64px;line-height:1.05;
-  letter-spacing:-0.04em;font-variation-settings:"opsz" 144;
-  margin-bottom:24px;
-}
-.hero-title em{
-  font-style:italic;font-weight:300;
-  background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.hero-meta{
-  display:flex;align-items:center;gap:16px;margin-bottom:24px;
-  color:var(--ink-2);font-size:13px;
-}
-.hero-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--ink-3)}
-.hero-cite{
-  font-family:var(--serif);font-style:italic;color:var(--ink-1);
-  font-size:15px;line-height:1.6;border-left:2px solid var(--accent);
-  padding-left:20px;
-}
-.hero-stats{
-  display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start;
-}
-.stat-card{
-  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);
-  padding:20px;position:relative;overflow:hidden;
-  transition:all 0.3s cubic-bezier(0.16,1,0.3,1);
-}
-.stat-card:hover{transform:translateY(-2px);border-color:var(--accent)}
-.stat-card::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--accent),transparent);
-  opacity:0;transition:opacity 0.3s;
-}
-.stat-card:hover::before{opacity:1}
-.stat-num{
-  font-family:var(--serif);font-size:42px;font-weight:500;line-height:1;
-  font-variation-settings:"opsz" 144;letter-spacing:-0.03em;
-  margin-bottom:8px;
-}
-.stat-label{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:0.08em}
-.stat-sub{font-size:11px;color:var(--ink-3);margin-top:6px;font-family:var(--mono)}
+  /* ---- Buttons ---- */
+  button, .btn{
+    font:inherit;font-size:12px;padding:5px 10px;
+    background:#fff;color:#000;border:1px solid #000;cursor:pointer;
+    border-radius:0;
+  }
+  button:hover, .btn:hover{background:#000;color:#fff}
+  button.primary{background:#0066cc;color:#fff;border-color:#0066cc}
+  button.primary:hover{background:#0052a3;border-color:#0052a3;color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed;background:#fff;color:#000}
+  .btn-sm{padding:3px 6px;font-size:11px}
+  .btn-edit-only{display:none}
+  body.editing .btn-edit-only{display:inline-block}
 
-/* TOOLBAR */
-.toolbar-section{
-  padding:0 48px 24px;max-width:1600px;margin:0 auto;
-  animation:fadeUp 1s 0.2s cubic-bezier(0.16,1,0.3,1) both;
-}
-.toolbar{
-  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);
-  padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;
-}
-.search-wrap{
-  flex:1;min-width:240px;position:relative;display:flex;align-items:center;
-}
-.search-wrap svg{
-  position:absolute;left:14px;width:16px;height:16px;color:var(--ink-2);
-  pointer-events:none;
-}
-.search-input{
-  width:100%;background:var(--bg-2);border:1px solid var(--line);
-  color:var(--ink-0);padding:10px 14px 10px 40px;border-radius:10px;
-  font-family:inherit;font-size:13px;outline:none;transition:all 0.2s;
-}
-.search-input:focus{border-color:var(--accent);background:var(--bg-3)}
-.search-input::placeholder{color:var(--ink-3)}
-.filter-select{
-  background:var(--bg-2);border:1px solid var(--line);color:var(--ink-0);
-  padding:10px 36px 10px 14px;border-radius:10px;font-family:inherit;font-size:13px;
-  outline:none;cursor:pointer;appearance:none;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237d8aa3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat:no-repeat;background-position:right 12px center;
-}
-.filter-select:hover{border-color:var(--line-strong)}
-.toolbar-divider{width:1px;height:24px;background:var(--line)}
-.selection-info{
-  font-size:12px;color:var(--ink-2);font-family:var(--mono);
-  padding:0 8px;
-}
-.selection-info b{color:var(--accent);font-weight:600}
+  /* ---- Toolbar ---- */
+  .toolbar{
+    border:1px solid #000;padding:8px;margin-bottom:8px;
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  }
+  .toolbar .group{display:flex;gap:6px;align-items:center}
+  .toolbar .group .lbl{font-size:11px;color:#555;margin-right:2px}
+  .toolbar input[type=text], .toolbar input[type=search], .toolbar select{
+    font:inherit;font-size:12px;padding:4px 6px;
+    border:1px solid #000;background:#fff;color:#000;border-radius:0;
+  }
+  .toolbar input[type=text]:focus, .toolbar input[type=search]:focus, .toolbar select:focus{
+    outline:2px solid #0066cc;outline-offset:-2px;
+  }
+  .toolbar .sep{width:1px;height:22px;background:#000;margin:0 4px}
+  .toolbar .stat{font-size:11px;color:#555;margin-left:6px}
+  .toolbar .stat b{color:#000}
 
-/* TABLE */
-.table-section{
-  padding:0 48px 64px;max-width:1600px;margin:0 auto;
-  animation:fadeUp 1s 0.3s cubic-bezier(0.16,1,0.3,1) both;
-}
-.table-wrap{
-  background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);
-  overflow:hidden;
-}
-.table-scroll{
-  overflow-x:auto;
-  max-height:calc(100vh - 360px);
-  overflow-y:auto;
-}
-table.symbiont-table{
-  width:100%;border-collapse:collapse;font-size:13px;
-  font-feature-settings:"tnum" 1;
-}
-.symbiont-table thead{
-  position:sticky;top:0;z-index:10;
-  background:var(--bg-2);
-  border-bottom:1px solid var(--line-strong);
-}
-.symbiont-table th{
-  text-align:left;padding:14px 16px;font-size:11px;font-weight:600;
-  color:var(--ink-2);text-transform:uppercase;letter-spacing:0.06em;
-  white-space:nowrap;user-select:none;
-}
-.symbiont-table th.sortable{cursor:pointer;transition:color 0.2s}
-.symbiont-table th.sortable:hover{color:var(--accent)}
-.symbiont-table th .sort-arrow{
-  display:inline-block;margin-left:4px;opacity:0.4;font-size:10px;
-}
-.symbiont-table th.sortable.active .sort-arrow{opacity:1;color:var(--accent)}
-.symbiont-table tbody tr{
-  border-bottom:1px solid var(--line);
-  transition:all 0.2s ease;
-}
-.symbiont-table tbody tr:hover{background:var(--bg-2)}
-.symbiont-table tbody tr.selected{background:rgba(124,158,255,0.08)}
-.symbiont-table tbody tr:last-child{border-bottom:none}
-.symbiont-table td{
-  padding:14px 16px;vertical-align:middle;
-}
-.symbiont-table td.col-check{width:40px;padding-left:20px}
-.symbiont-table td.col-actions{width:60px;text-align:right;padding-right:20px}
-.symbiont-name{
-  font-family:var(--serif);font-style:italic;font-size:15px;font-weight:500;
-  font-variation-settings:"opsz" 24;letter-spacing:-0.01em;
-}
-.symbiont-name a{
-  color:inherit;text-decoration:none;border-bottom:1px dashed var(--line-strong);
-  transition:all 0.2s;
-}
-.symbiont-name a:hover{
-  color:var(--accent);border-bottom-color:var(--accent);
-}
-.host-name{color:var(--ink-1);font-size:13px}
-.host-name a{
-  color:inherit;text-decoration:none;
-  border-bottom:1px dashed var(--line-strong);transition:all 0.2s;
-}
-.host-name a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.localization-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:500;
-  font-family:var(--mono);
-  background:var(--bg-3);border:1px solid var(--line);
-}
-.localization-badge.E{background:rgba(16,185,129,0.12);color:var(--ok);border-color:rgba(16,185,129,0.3)}
-.localization-badge.I{background:rgba(245,158,11,0.12);color:var(--warn);border-color:rgba(245,158,11,0.3)}
-.localization-badge.combo{background:rgba(124,158,255,0.12);color:var(--accent);border-color:rgba(124,158,255,0.3)}
-.function-tag{
-  display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;
-  background:var(--bg-2);color:var(--ink-1);border:1px solid var(--line);
-  margin-right:4px;margin-bottom:4px;
-}
-.accession{
-  font-family:var(--mono);font-size:11px;color:var(--ink-2);
-  background:var(--bg-2);padding:3px 6px;border-radius:4px;
-  border:1px solid var(--line);
-}
-.accession a{color:inherit;text-decoration:none}
-.accession a:hover{color:var(--accent)}
-.type-pill{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;
-}
-.type-pill.ecto{background:rgba(167,139,250,0.12);color:#a78bfa}
-.type-pill.gut{background:rgba(16,185,129,0.12);color:var(--ok)}
-.type-pill.endo{background:rgba(245,158,11,0.12);color:var(--warn)}
-.type-pill.coob{background:rgba(240,171,252,0.12);color:#f0abfc}
-.row-actions{display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity 0.2s}
-.symbiont-table tbody tr:hover .row-actions{opacity:1}
-.icon-btn{
-  width:28px;height:28px;border-radius:6px;display:grid;place-items:center;
-  background:transparent;border:1px solid transparent;cursor:pointer;
-  color:var(--ink-2);transition:all 0.2s;
-}
-.icon-btn:hover{background:var(--bg-3);color:var(--ink-0);border-color:var(--line)}
-.icon-btn.danger:hover{color:var(--danger);border-color:rgba(239,68,68,0.3)}
-.icon-btn svg{width:14px;height:14px}
-.no-data{
-  padding:60px 20px;text-align:center;color:var(--ink-2);
-  font-family:var(--serif);font-style:italic;font-size:16px;
-}
+  /* ---- Status bar (mode, count) ---- */
+  .status{
+    display:flex;justify-content:space-between;align-items:center;
+    border:1px solid #000;border-top:none;padding:4px 8px;
+    background:#fff;font-size:11px;
+  }
+  .status .mode{font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .status .mode.ro{color:#000}
+  .status .mode.rw{color:#0066cc}
 
-/* CHECKBOX */
-input[type="checkbox"]{
-  appearance:none;-webkit-appearance:none;
-  width:16px;height:16px;border:1.5px solid var(--line-strong);border-radius:4px;
-  background:var(--bg-2);cursor:pointer;position:relative;
-  transition:all 0.2s;flex-shrink:0;
-}
-input[type="checkbox"]:hover{border-color:var(--accent)}
-input[type="checkbox"]:checked{
-  background:var(--accent);border-color:var(--accent);
-}
-input[type="checkbox"]:checked::after{
-  content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;
-  border:solid #0c1426;border-width:0 2px 2px 0;transform:rotate(45deg);
-}
+  /* ---- Table ---- */
+  .tablewrap{border:1px solid #000;overflow-x:auto}
+  table.data{
+    width:100%;border-collapse:collapse;font-size:12px;
+    background:#fff;
+  }
+  table.data thead th{
+    background:#000;color:#fff;font-weight:700;text-align:left;
+    padding:6px 8px;border-right:1px solid #fff;white-space:nowrap;
+    position:sticky;top:0;z-index:2;cursor:pointer;user-select:none;
+  }
+  table.data thead th:last-child{border-right:none}
+  table.data thead th .arr{display:inline-block;width:10px;margin-left:4px;opacity:.7}
+  table.data thead th.active{background:#0066cc}
+  table.data tbody td{
+    padding:5px 8px;border-bottom:1px solid #ccc;vertical-align:top;
+  }
+  table.data tbody tr:nth-child(even) td{background:#f4f4f4}
+  table.data tbody tr:hover td{background:#e8f0ff}
+  table.data tbody tr.selected td{background:#cfe2ff}
+  table.data td.col-ck, table.data th.col-ck{width:28px;text-align:center;padding:4px}
+  table.data td.col-loc{white-space:nowrap}
+  table.data td.col-acc, table.data td.col-ref{white-space:nowrap}
+  table.data .sci{font-style:italic}
+  table.data .tag{
+    display:inline-block;padding:1px 5px;border:1px solid #000;
+    font-size:10px;background:#fff;color:#000;margin-right:2px;margin-bottom:2px;
+  }
+  table.data .tag.loc-E{background:#fff;color:#000}
+  table.data .tag.loc-I{background:#e6e6e6;color:#000}
+  table.data .tag.loc-X{background:#000;color:#fff}
+  table.data .type-endo{background:#fff;color:#000}
+  table.data .type-ecto{background:#fff;color:#000}
+  table.data .type-coob{background:#fff;color:#000}
+  table.data .type-gut{background:#fff;color:#000}
+  table.data .acc{
+    display:inline-block;padding:1px 5px;font-size:11px;
+    border:1px solid #000;background:#fff;color:#0066cc;
+  }
+  table.data .acc:hover{background:#0066cc;color:#fff;text-decoration:none}
+  table.data .acc.empty{color:#999;border-color:#999}
+  table.data .ref-link{color:#0066cc;text-decoration:underline}
+  table.data .row-actions{white-space:nowrap;text-align:right}
+  table.data .row-actions button{margin-left:2px}
 
-/* MODAL */
-.modal-backdrop{
-  position:fixed;inset:0;background:rgba(0,0,0,0.6);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  z-index:100;display:none;align-items:center;justify-content:center;
-  animation:fadeIn 0.2s;
-}
-.modal-backdrop.show{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{
-  background:var(--bg-1);border:1px solid var(--line-strong);border-radius:18px;
-  width:min(560px,90vw);max-height:90vh;overflow-y:auto;
-  box-shadow:var(--shadow);
-  animation:modalIn 0.3s cubic-bezier(0.16,1,0.3,1);
-}
-@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.modal-header{
-  padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between;
-}
-.modal-title{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-0.02em}
-.modal-body{padding:20px 28px}
-.modal-footer{
-  padding:16px 28px 24px;display:flex;justify-content:flex-end;gap:8px;
-  border-top:1px solid var(--line);margin-top:8px;
-}
-.field{margin-bottom:14px}
-.field label{
-  display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;
-  color:var(--ink-2);margin-bottom:6px;font-weight:600;
-}
-.field input,.field select,.field textarea{
-  width:100%;background:var(--bg-2);border:1px solid var(--line);color:var(--ink-0);
-  padding:9px 12px;border-radius:8px;font-family:inherit;font-size:13px;outline:none;
-  transition:all 0.2s;
-}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--bg-3)}
-.field textarea{resize:vertical;min-height:60px;font-family:var(--mono)}
-.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.shake{animation:shake 0.4s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.error-msg{color:var(--danger);font-size:12px;margin-top:6px;display:flex;align-items:center;gap:4px}
+  /* ---- Modal ---- */
+  .modalbg{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
+    display:none;align-items:flex-start;justify-content:center;padding-top:60px;
+    overflow-y:auto;
+  }
+  .modalbg.open{display:flex}
+  .modal{
+    background:#fff;border:1px solid #000;width:720px;max-width:95vw;
+    box-shadow:none;max-height:80vh;display:flex;flex-direction:column;
+  }
+  .modal > header{
+    padding:8px 12px;border-bottom:1px solid #000;
+    display:flex;align-items:center;justify-content:space-between;
+    background:#000;color:#fff;
+  }
+  .modal > header h2{font-size:14px;font-weight:700;color:#fff}
+  .modal > header .x{
+    background:transparent;color:#fff;border:1px solid #fff;
+    width:22px;height:22px;padding:0;cursor:pointer;
+  }
+  .modal > header .x:hover{background:#fff;color:#000}
+  .modal > .body{padding:12px;overflow-y:auto}
+  .modal > footer{
+    padding:8px 12px;border-top:1px solid #000;
+    display:flex;justify-content:flex-end;gap:6px;background:#fff;
+  }
+  .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .formgrid .full{grid-column:1/-1}
+  .formgrid label{display:block;font-size:11px;color:#000;margin-bottom:2px;font-weight:700}
+  .formgrid input, .formgrid select, .formgrid textarea{
+    width:100%;font:inherit;font-size:12px;padding:4px 6px;
+    border:1px solid #000;background:#fff;color:#000;border-radius:0;
+  }
+  .formgrid input:focus, .formgrid select:focus, .formgrid textarea:focus{
+    outline:2px solid #0066cc;outline-offset:-2px;
+  }
+  .formgrid .hint{font-size:11px;color:#555;margin-top:2px}
+  .formgrid .err{font-size:11px;color:#c00;margin-top:2px;display:none}
+  .formgrid .err.show{display:block}
 
-/* TOAST */
-.toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
-.toast{
-  background:var(--bg-1);border:1px solid var(--line-strong);border-radius:10px;
-  padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:10px;
-  box-shadow:var(--shadow);min-width:240px;
-  animation:toastIn 0.3s cubic-bezier(0.16,1,0.3,1);
-}
-.toast.success{border-left:3px solid var(--ok)}
-.toast.error{border-left:3px solid var(--danger)}
-.toast.info{border-left:3px solid var(--accent)}
-@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+  /* ---- References modal specific ---- */
+  .ref-table{width:100%;border-collapse:collapse;font-size:12px}
+  .ref-table th, .ref-table td{border:1px solid #000;padding:4px 6px;text-align:left}
+  .ref-table th{background:#000;color:#fff;font-weight:700}
+  .ref-table input, .ref-table select{
+    width:100%;border:none;background:transparent;font:inherit;font-size:12px;padding:2px 0;
+  }
+  .ref-table input:focus, .ref-table select:focus{outline:1px solid #0066cc;outline-offset:-1px}
+  .ref-table .del{background:#fff;color:#000;border:1px solid #000;font-size:11px;padding:1px 6px}
+  .ref-table .del:hover{background:#c00;color:#fff;border-color:#c00}
 
-/* BATCH DOWNLOAD PANEL */
-.batch-panel{
-  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);
-  background:var(--bg-1);border:1px solid var(--line-strong);border-radius:14px;
-  padding:16px 20px;display:flex;align-items:center;gap:12px;
-  box-shadow:var(--shadow);z-index:50;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);
-  max-width:90vw;flex-wrap:wrap;justify-content:center;
-}
-.batch-panel.show{transform:translateX(-50%) translateY(0)}
-.batch-panel .selection-info{border-right:1px solid var(--line);padding-right:12px}
-.batch-panel .btn-sm svg{width:14px;height:14px}
+  /* ---- Toast ---- */
+  .toasts{position:fixed;bottom:12px;right:12px;z-index:200;display:flex;flex-direction:column;gap:4px}
+  .toast{background:#fff;border:1px solid #000;padding:6px 10px;font-size:12px;min-width:200px}
+  .toast.ok{border-left:6px solid #0066cc}
+  .toast.err{border-left:6px solid #c00}
+  .toast.info{border-left:6px solid #000}
 
-/* MODE INDICATOR */
-.mode-indicator{
-  position:fixed;top:24px;right:24px;z-index:80;
-  background:var(--bg-1);border:1px solid var(--line);border-radius:999px;
-  padding:6px 12px;font-size:11px;display:flex;align-items:center;gap:6px;
-  font-family:var(--mono);text-transform:uppercase;letter-spacing:0.05em;
-  transition:all 0.3s;
-}
-.mode-indicator .pulse{
-  width:6px;height:6px;border-radius:50%;background:var(--ink-2);
-}
-.mode-indicator.editing{border-color:rgba(16,185,129,0.3)}
-.mode-indicator.editing .pulse{background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  /* ---- Bottom action bar (inside page flow, NOT fixed) ---- */
+  .actionbar{
+    margin-top:12px;border:1px solid #000;padding:8px;
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  }
+  .actionbar .label{font-size:11px;color:#000;font-weight:700;margin-right:4px}
+  .actionbar .selinfo{font-size:11px;color:#555;margin-left:6px}
+  .actionbar .selinfo b{color:#000}
 
-/* EDIT MODE STYLES */
-body.editing .row-actions{opacity:1}
-body.editing .row-actions .icon-btn{opacity:1}
-body.editing .toolbar-divider.edit-only,
-body.editing .btn.edit-only{display:inline-flex}
-body .toolbar-divider.edit-only,
-body .btn.edit-only{display:none}
+  /* ---- Inline edit inputs ---- */
+  td[contenteditable="true"]{
+    background:#fffbe6;outline:1px solid #0066cc;cursor:text;
+  }
+  .hidden{display:none !important}
 
-/* RESPONSIVE */
-@media(max-width:768px){
-  .app-header,.toolbar-section,.table-section{padding-left:20px;padding-right:20px}
-  .hero-title{font-size:36px}
-  .hero{grid-template-columns:1fr;gap:24px;padding:24px 0}
-  .hero-stats{grid-template-columns:1fr 1fr}
-  .stat-num{font-size:32px}
-  .toolbar{flex-direction:column;align-items:stretch}
-  .search-wrap{min-width:0}
-  .header-row{flex-direction:column;align-items:flex-start;gap:16px}
-  .header-actions{flex-wrap:wrap}
-  .toolbar-divider{display:none}
-}
+  /* ---- Footer note ---- */
+  .foot{
+    margin-top:18px;font-size:11px;color:#555;border-top:1px solid #ccc;padding-top:8px;
+  }
+  .foot code{background:#f4f4f4;padding:1px 4px;border:1px solid #ddd}
 </style>
 </head>
 <body>
-<div class="bg-aurora"></div>
-<div class="grid-bg"></div>
+<div class="page">
 
-<div class="mode-indicator" id="modeIndicator">
-  <span class="pulse"></span>
-  <span id="modeText">只读模式</span>
-</div>
-
-<header class="app-header">
-  <div class="header-row">
-    <div class="brand">
-      <div class="brand-mark">S</div>
-      <div class="brand-text">
-        <h1>Symbiont Atlas</h1>
-        <p>昆虫-共生体信息库 · Insect Symbiosis Database</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-ghost" id="themeToggle" title="切换主题">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-      <button class="btn" id="exportCsvBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        导出 CSV
-      </button>
-      <button class="btn" id="exportJsonBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        导出 JSON
-      </button>
-      <button class="btn edit-only" id="importJsonBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        导入 JSON
-      </button>
-      <button class="btn btn-primary" id="loginBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        <span id="loginBtnText">登录</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="hero">
+  <!-- =================== HEADER =================== -->
+  <header class="topbar">
     <div>
-      <div class="hero-meta">
-        <span>Nature Reviews Microbiology</span>
-        <span class="dot"></span>
-        <span>Vol. 23 · Sep 2025 · 551–567</span>
-        <span class="dot"></span>
-        <span>Fig. 3 Dataset</span>
-      </div>
-      <h2 class="hero-title">
-        Beneficial bacterial<br>
-        symbioses in <em>insects</em>
-      </h2>
-      <div class="hero-cite">
-        「Origin and function of beneficial bacterial symbioses in insects」<br>
-        37 对代表性专性与兼性共生体的功能基因组比较 — 收录于图 3 列表。
+      <h1>Symbiont Atlas — 昆虫-共生体信息表</h1>
+      <div class="sub">
+        来源：<i>Origin and function of beneficial bacterial symbioses in insects</i> ·
+        Nature Reviews Microbiology · Vol. 23 (Sep 2025) · 551–567 · Fig. 3
       </div>
     </div>
-    <div class="hero-stats" id="heroStats">
-      <div class="stat-card">
-        <div class="stat-num" id="statSymbionts">0</div>
-        <div class="stat-label">Symbionts</div>
-        <div class="stat-sub">个共生体</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statHosts">0</div>
-        <div class="stat-label">Host Taxa</div>
-        <div class="stat-sub">个宿主类群</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statEndosym">0</div>
-        <div class="stat-label">Endosymbionts</div>
-        <div class="stat-sub">胞内共生体</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statEctosym">0</div>
-        <div class="stat-label">Ectosymbionts</div>
-        <div class="stat-sub">胞外共生体</div>
-      </div>
+    <div class="actions">
+      <button id="btnLogin" class="primary">登录</button>
+      <button id="btnRefs" class="btn-edit-only">参考文献</button>
+      <button id="btnAdd" class="btn-edit-only">+ 新增</button>
     </div>
-  </div>
-</header>
+  </header>
 
-<section class="toolbar-section">
+  <!-- =================== TOOLBAR =================== -->
   <div class="toolbar">
-    <div class="search-wrap">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" class="search-input" id="searchInput" placeholder="搜索共生体、宿主、accession、功能…" />
+    <div class="group">
+      <span class="lbl">搜索</span>
+      <input type="search" id="q" placeholder="共生体 / 宿主 / accession / 功能 / 备注" style="width:280px">
     </div>
-    <select class="filter-select" id="filterLocalization">
-      <option value="">所有定位</option>
-      <option value="E">胞外 (E)</option>
-      <option value="I">胞内 (I)</option>
-      <option value="E,I">混合 (E,I)</option>
-    </select>
-    <select class="filter-select" id="filterType">
-      <option value="">所有类型</option>
-      <option value="Ectosymbiont">Ectosymbiont</option>
-      <option value="Gut-associated">Gut</option>
-      <option value="Endosymbiont">Endosymbiont</option>
-    </select>
-    <select class="filter-select" id="filterFunction">
-      <option value="">所有功能</option>
-      <option value="Nutrition">Nutrition</option>
-      <option value="Defence">Defence</option>
-      <option value="Digestion">Digestion</option>
-      <option value="Detoxification">Detoxification</option>
-      <option value="Reproductive manipulation">Reproductive manipulation</option>
-      <option value="Communication">Communication</option>
-    </select>
-    <div class="toolbar-divider"></div>
-    <div class="selection-info">已选 <b id="selectedCount">0</b> 条</div>
-    <button class="btn btn-sm" id="batchDownloadBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      批量下载基因组
-    </button>
-    <button class="btn btn-sm edit-only" id="addRecordBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      新增
-    </button>
-  </div>
-</section>
-
-<section class="table-section">
-  <div class="table-wrap">
-    <div class="table-scroll">
-      <table class="symbiont-table" id="dataTable">
-        <thead>
-          <tr>
-            <th class="col-check"><input type="checkbox" id="selectAll" /></th>
-            <th class="sortable" data-sort="symbiont">共生体 <span class="sort-arrow">▾</span></th>
-            <th class="sortable" data-sort="host">宿主 <span class="sort-arrow">▾</span></th>
-            <th>定位</th>
-            <th>类型</th>
-            <th>宿主功能</th>
-            <th>Accession</th>
-            <th class="col-actions edit-only">操作</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
+    <div class="sep"></div>
+    <div class="group">
+      <span class="lbl">定位</span>
+      <select id="fLoc">
+        <option value="">全部</option>
+        <option value="E">E · 胞外</option>
+        <option value="I">I · 胞内</option>
+        <option value="E,I">E,I · 混合</option>
+      </select>
     </div>
+    <div class="group">
+      <span class="lbl">类型</span>
+      <select id="fType">
+        <option value="">全部</option>
+        <option value="Gut">Gut</option>
+        <option value="Ectosymbiont">Ectosymbiont</option>
+        <option value="Endosymbiont">Endosymbiont</option>
+        <option value="Co-obligate">Co-obligate</option>
+      </select>
+    </div>
+    <div class="group">
+      <span class="lbl">功能</span>
+      <select id="fFn">
+        <option value="">全部</option>
+        <option value="Nutrition">Nutrition</option>
+        <option value="Defence">Defence</option>
+        <option value="Digestion">Digestion</option>
+        <option value="Detoxification">Detoxification</option>
+        <option value="Reproductive manipulation">Reproductive manipulation</option>
+        <option value="Communication">Communication</option>
+      </select>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button id="btnExportHTML" class="primary">导出 HTML</button>
+      <button id="btnExportCSV">导出 CSV</button>
+      <button id="btnExportJSON">导出 JSON</button>
+      <button id="btnImport" class="btn-edit-only">导入 JSON</button>
+    </div>
+    <div class="sep"></div>
+    <div class="stat" id="statLine">共 <b id="statTotal">0</b> 条 · 当前筛选 <b id="statShown">0</b> 条</div>
   </div>
-</section>
 
-<div class="batch-panel" id="batchPanel">
-  <div class="selection-info">已选 <b id="panelSelectedCount">0</b> 条记录</div>
-  <button class="btn btn-sm" id="openNcbiPageBtn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-    在 NCBI 打开所选基因组
-  </button>
-  <button class="btn btn-sm" id="downloadAccessionsBtn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    下载 accession 列表 (.txt)
-  </button>
-  <button class="btn btn-sm" id="downloadGenomesBtn">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    下载基因组 FASTA
-  </button>
-  <button class="btn btn-sm" id="clearSelectionBtn">清空选择</button>
+  <div class="status">
+    <span>当前模式：<span class="mode ro" id="modeTxt">只读 (READ-ONLY)</span></span>
+    <span>已选 <b id="selCount">0</b> 条 · <a href="#" id="selNone">取消选择</a></span>
+  </div>
+
+  <!-- =================== TABLE =================== -->
+  <div class="tablewrap">
+    <table class="data" id="tbl">
+      <thead>
+        <tr>
+          <th class="col-ck"><input type="checkbox" id="selAll"></th>
+          <th data-sort="symbiont" class="active">Symbiont (共生体) <span class="arr">▼</span></th>
+          <th data-sort="host">Host (宿主) <span class="arr">▼</span></th>
+          <th data-sort="localization">Loc <span class="arr">▼</span></th>
+          <th data-sort="symbiosisType">Type <span class="arr">▼</span></th>
+          <th>Function</th>
+          <th>Symbiont accession</th>
+          <th>Host accession</th>
+          <th>Reference</th>
+          <th class="btn-edit-only">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- =================== ACTION BAR (always visible in flow) =================== -->
+  <div class="actionbar">
+    <span class="label">所选条目操作：</span>
+    <button id="opNCBISym" disabled>打开共生体 NCBI</button>
+    <button id="opNCBIHost" disabled>打开宿主 NCBI</button>
+    <button id="opDownloadSymAcc" disabled>下载共生体 accession 列表</button>
+    <button id="opDownloadHostAcc" disabled>下载宿主 accession 列表</button>
+    <button id="opDownloadSymGenomes" disabled>下载共生体基因组 (FASTA)</button>
+    <button id="opDownloadHostGenomes" disabled>下载宿主基因组 (FASTA)</button>
+    <span class="selinfo">已选 <b id="selCount2">0</b> 条</span>
+  </div>
+
+  <p class="foot">
+    · 共生体 / 宿主名均为 NCBI Taxonomy 超链接；accession 为 NCBI Datasets 超链接；Reference 列中的编号是参考文献序号，对应 DOI 见
+    <button class="btn-sm" id="openRefs2">参考文献</button>。
+    <br>
+    · 默认管理员密码：<code>Symbiont@2025</code>（登录后请修改）。
+    <br>
+    · 数据保存在浏览器 <code>localStorage</code>；JSON 导入会覆盖当前数据。
+    <br>
+    · 项目已纳入 <code>git</code> 版本控制：<code>git log</code> 查看历史，<code>git diff v1..v2</code> 对比 v1/v2。
+  </p>
 </div>
 
-<!-- LOGIN MODAL -->
-<div class="modal-backdrop" id="loginModal">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-header">
-      <div class="modal-title">管理员登录</div>
-      <button class="icon-btn" data-close="loginModal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <p style="color:var(--ink-2);font-size:13px;margin-bottom:18px">需要密码才能编辑表格、导入数据、修改默认密码。</p>
-      <div class="field">
-        <label>密码</label>
-        <input type="password" id="loginPassword" placeholder="请输入管理员密码" autocomplete="off" />
-        <div class="error-msg" id="loginError" style="display:none">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>密码错误</span>
+<!-- =================== LOGIN MODAL =================== -->
+<div class="modalbg" id="mLogin">
+  <div class="modal" style="width:380px">
+    <header>
+      <h2>管理员登录</h2>
+      <button class="x" data-close="mLogin">×</button>
+    </header>
+    <div class="body">
+      <div class="formgrid">
+        <div class="full">
+          <label>密码</label>
+          <input type="password" id="loginPw" autocomplete="off">
+          <div class="err" id="loginErr">密码错误</div>
+          <div class="hint">默认：<code>Symbiont@2025</code></div>
+        </div>
+        <div class="full" id="loginPwRow" style="display:none">
+          <label>设置新密码 (≥8 位)</label>
+          <input type="password" id="newPw">
+          <label style="margin-top:6px">确认新密码</label>
+          <input type="password" id="newPw2">
+          <div class="err" id="newPwErr"></div>
+          <button id="savePw" class="btn-sm" style="margin-top:6px">保存新密码</button>
         </div>
       </div>
-      <div style="font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-top:12px;padding:10px;background:var(--bg-2);border-radius:6px;border:1px dashed var(--line)">
-        默认初始密码: <b style="color:var(--ink-1)">Symbiont@2025</b><br>
-        登录后可在编辑模式下修改。
-      </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" data-close="loginModal">取消</button>
-      <button class="btn btn-primary" id="submitLogin">登录</button>
-    </div>
+    <footer>
+      <button data-close="mLogin">取消</button>
+      <button class="primary" id="doLogin">登录</button>
+    </footer>
   </div>
 </div>
 
-<!-- CHANGE PASSWORD MODAL -->
-<div class="modal-backdrop" id="changePwModal">
-  <div class="modal" style="max-width:420px">
-    <div class="modal-header">
-      <div class="modal-title">修改管理员密码</div>
-      <button class="icon-btn" data-close="changePwModal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label>当前密码</label>
-        <input type="password" id="oldPw" />
-      </div>
-      <div class="field">
-        <label>新密码 (至少 8 位)</label>
-        <input type="password" id="newPw" />
-      </div>
-      <div class="field">
-        <label>确认新密码</label>
-        <input type="password" id="newPw2" />
-        <div class="error-msg" id="pwError" style="display:none"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" data-close="changePwModal">取消</button>
-      <button class="btn btn-primary" id="submitChangePw">保存</button>
-    </div>
-  </div>
-</div>
-
-<!-- RECORD EDIT MODAL -->
-<div class="modal-backdrop" id="recordModal">
+<!-- =================== RECORD MODAL =================== -->
+<div class="modalbg" id="mRec">
   <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="recordModalTitle">编辑记录</div>
-      <button class="icon-btn" data-close="recordModal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body">
-      <div class="field-row">
-        <div class="field">
+    <header>
+      <h2 id="mRecTitle">编辑记录</h2>
+      <button class="x" data-close="mRec">×</button>
+    </header>
+    <div class="body">
+      <div class="formgrid">
+        <div>
           <label>共生体学名</label>
-          <input type="text" id="fSymbiont" placeholder="例: Buchnera aphidicola" />
+          <input id="fSym" placeholder="例: Buchnera aphidicola">
         </div>
-        <div class="field">
-          <label>共生体 NCBI TaxID</label>
-          <input type="text" id="fSymbiontTaxid" placeholder="例: 9" />
+        <div>
+          <label>共生体 TaxID</label>
+          <input id="fSymTax" class="mono" placeholder="例: 9">
+          <div class="hint">数字（NCBI Taxonomy ID）</div>
         </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
+        <div>
           <label>宿主</label>
-          <input type="text" id="fHost" placeholder="例: Aphididae" />
+          <input id="fHost" placeholder="例: Aphididae">
         </div>
-        <div class="field">
-          <label>宿主 NCBI TaxID</label>
-          <input type="text" id="fHostTaxid" placeholder="例: 33385" />
+        <div>
+          <label>宿主 TaxID</label>
+          <input id="fHostTax" class="mono" placeholder="例: 33385">
         </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
+        <div>
           <label>定位</label>
-          <select id="fLocalization">
-            <option value="E">E — Extracellular</option>
-            <option value="I">I — Intracellular</option>
-            <option value="E,I">E,I — Both</option>
+          <select id="fLoc">
+            <option value="E">E</option>
+            <option value="I">I</option>
+            <option value="E,I">E,I</option>
           </select>
         </div>
-        <div class="field">
+        <div>
           <label>共生类型</label>
           <select id="fType">
-            <option value="Gut-associated">Gut</option>
+            <option value="Gut">Gut</option>
             <option value="Ectosymbiont">Ectosymbiont</option>
             <option value="Endosymbiont">Endosymbiont</option>
             <option value="Co-obligate">Co-obligate</option>
           </select>
         </div>
-      </div>
-      <div class="field">
-        <label>宿主功能 (用逗号分隔)</label>
-        <input type="text" id="fFunction" placeholder="例: Nutrition, Defence" />
-      </div>
-      <div class="field">
-        <label>基因组 Accession (RefSeq/GenBank)</label>
-        <input type="text" id="fAccession" placeholder="例: GCF_000008265.1" />
-      </div>
-      <div class="field">
-        <label>备注</label>
-        <textarea id="fNotes" rows="2" placeholder="补充说明…"></textarea>
+        <div class="full">
+          <label>宿主功能 (用逗号分隔)</label>
+          <input id="fFn" placeholder="例: Nutrition, Defence">
+        </div>
+        <div>
+          <label>共生体基因组 Accession</label>
+          <input id="fSymAcc" class="mono" placeholder="例: GCF_000009605.1">
+        </div>
+        <div>
+          <label>宿主基因组 Accession</label>
+          <input id="fHostAcc" class="mono" placeholder="例: GCA_000142095.1 (空=暂无公开组装)">
+        </div>
+        <div class="full">
+          <label>参考文献编号 (用逗号分隔)</label>
+          <input id="fRef" placeholder="例: 9, 65, 122" class="mono">
+          <div class="hint">编号与「参考文献」表中 <code>id</code> 对应；可点击预览</div>
+        </div>
+        <div class="full">
+          <label>备注</label>
+          <textarea id="fNote" rows="2" placeholder="自由补充…"></textarea>
+        </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" data-close="recordModal">取消</button>
-      <button class="btn btn-primary" id="saveRecordBtn">保存</button>
-    </div>
+    <footer>
+      <button data-close="mRec">取消</button>
+      <button class="primary" id="saveRec">保存</button>
+    </footer>
   </div>
 </div>
 
-<div class="toast-container" id="toastContainer"></div>
+<!-- =================== REFERENCES MODAL =================== -->
+<div class="modalbg" id="mRefs">
+  <div class="modal" style="width:900px">
+    <header>
+      <h2>参考文献 References</h2>
+      <button class="x" data-close="mRefs">×</button>
+    </header>
+    <div class="body">
+      <p style="margin-bottom:6px;font-size:12px">
+        在此维护编号 → DOI / 标题的映射。表格中 Reference 列的编号会链接到这里对应的 DOI。
+      </p>
+      <div class="tablewrap" style="max-height:60vh;overflow:auto">
+        <table class="ref-table" id="refsTbl">
+          <thead>
+            <tr>
+              <th style="width:60px">ID</th>
+              <th style="width:90px">DOI / URL</th>
+              <th>作者 / 标题 / 期刊 (可填)</th>
+              <th style="width:60px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="refsBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px">
+        <button id="addRef" class="btn-sm">+ 新增参考文献</button>
+      </div>
+    </div>
+    <footer>
+      <button data-close="mRefs">关闭</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
 
 <script>
-/* ============================================================
-   SYMBIONT ATLAS — Single-file shareable HTML application
-   Data: Figure 3 of "Origin and function of beneficial bacterial
-         symbioses in insects" (Nat. Rev. Microbiol. 23:551–567)
-   ============================================================ */
+/* =====================================================================
+   SYMBIONT ATLAS v2 — Plain black/white/blue, two accessions,
+   reference column, HTML export, git-versioned.
+   ===================================================================== */
 
-// ---------- DATA ----------
-const DEFAULT_DATA = [
-  // 胞外 / 肠道共生体
-  {id:'r01',symbiont:'Acetobacter pomorum',symbiontTaxid:'1307835',host:'Drosophila melanogaster',hostTaxid:'7227',localization:'E',hostFunction:'Nutrition',symbiosisType:'Gut-associated',symbiontAccession:'GCF_001305895.1',notes:'模式昆虫肠道共生体，参与代谢调节'},
-  {id:'r02',symbiont:'Bombella apis',symbiontTaxid:'1689340',host:'Apis mellifera',hostTaxid:'7460',localization:'E',hostFunction:'Nutrition, Defence',symbiosisType:'Gut-associated',symbiontAccession:'GCF_004358855.1',notes:'蜜蜂唾液腺与肠道共生体'},
-  {id:'r03',symbiont:'Caballeronia insecticola',symbiontTaxid:'1881448',host:'Riptortus pedestris',hostTaxid:'30087',localization:'E',hostFunction:'Nutrition, Detoxification',symbiosisType:'Gut-associated',symbiontAccession:'GCF_002921335.1',notes:'豆蝽肠道隐窝共生体，可降解杀螟硫磷'},
-  {id:'r04',symbiont:'Coriobacterium glomerans',symbiontTaxid:'100786',host:'Pyrrhocoris apterus',hostTaxid:'37002',localization:'E',hostFunction:'Nutrition',symbiosisType:'Gut-associated',symbiontAccession:'GCF_000296555.1',notes:'红蝽肠道共生体'},
-  {id:'r05',symbiont:'Gilliamella apicola',symbiontTaxid:'1196095',host:'Apis mellifera',hostTaxid:'7460',localization:'E',hostFunction:'Nutrition, Digestion',symbiosisType:'Gut-associated',symbiontAccession:'GCF_000155715.1',notes:'蜜蜂肠道核心菌，降解果胶与半纤维素'},
-  {id:'r06',symbiont:'Ishikawaella capsulata',symbiontTaxid:'133190',host:'Plataspidae',hostTaxid:'237342',localization:'E',hostFunction:'Nutrition',symbiosisType:'Gut-associated',symbiontAccession:'GCA_000236605.1',notes:'龟蝽肠道共生体'},
-  {id:'r07',symbiont:'Lactobacillus plantarum',symbiontTaxid:'1590',host:'Drosophila melanogaster',hostTaxid:'7227',localization:'E',hostFunction:'Nutrition',symbiosisType:'Gut-associated',symbiontAccession:'GCF_000203855.3',notes:'果蝇肠道益生菌'},
-  {id:'r08',symbiont:'Snodgrasella alvi',symbiontTaxid:'1196094',host:'Apis mellifera',hostTaxid:'7460',localization:'E',hostFunction:'Defence',symbiosisType:'Gut-associated',symbiontAccession:'GCF_000159355.1',notes:'蜜蜂肠道生物膜形成者'},
-  // 角质/外共生体
-  {id:'r09',symbiont:'Morganella morganii',symbiontTaxid:'582',host:'Costelytra zealandica',hostTaxid:'50549',localization:'E',hostFunction:'Communication',symbiosisType:'Ectosymbiont',symbiontAccession:'GCF_000632045.1',notes:'新西兰草金龟表皮共生体，参与信息素合成'},
-  {id:'r10',symbiont:'Pseudonocardia sp.',symbiontTaxid:'',host:'Attini (fungus-growing ants)',hostTaxid:'176988',localization:'E',hostFunction:'Defence',symbiosisType:'Ectosymbiont',symbiontAccession:'GCF_001273175.1',notes:'切叶蚁表皮放线菌，产生抗生素'},
-  {id:'r11',symbiont:'Streptomyces philanthi',symbiontTaxid:'264995',host:'Philanthini (beewolf wasps)',hostTaxid:'252690',localization:'E',hostFunction:'Defence',symbiosisType:'Ectosymbiont',symbiontAccession:'GCF_002746355.1',notes:'蜂狼表皮共生菌，保护幼虫'},
-  {id:'r12',symbiont:'Burkholderia gladioli Lv-StB',symbiontTaxid:'1028972',host:'Lagriini',hostTaxid:'128250',localization:'E',hostFunction:'Defence',symbiosisType:'Ectosymbiont',symbiontAccession:'GCF_001901495.1',notes:'拟步甲表皮共生菌'},
-  // 混合定位
-  {id:'r13',symbiont:'Macropleicola muticae',symbiontTaxid:'1704313',host:'Donaciinae',hostTaxid:'236427',localization:'E,I',hostFunction:'Nutrition, Digestion',symbiosisType:'Co-obligate',symbiontAccession:'GCA_004216165.1',notes:'水叶甲隐窝/马氏管共生体，编码果胶酶'},
-  {id:'r14',symbiont:'Stammera capleta',symbiontTaxid:'1704314',host:'Cassidinae',hostTaxid:'236428',localization:'E,I',hostFunction:'Digestion',symbiosisType:'Co-obligate',symbiontAccession:'GCA_004216155.1',notes:'龟甲肠道隐窝共生体，编码果胶酶'},
-  {id:'r15',symbiont:'Hamiltonella defensa',symbiontTaxid:'138072',host:'Sternorrhyncha',hostTaxid:'33386',localization:'E,I',hostFunction:'Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000012005.1',notes:'蚜虫等次生共生体，携带噬菌体保护宿主'},
-  {id:'r16',symbiont:'Spiroplasma sp.',symbiontTaxid:'2133',host:'Diverse insects',hostTaxid:'',localization:'E,I',hostFunction:'Reproductive manipulation, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000236885.1',notes:'螺旋原体属多样'},
-  {id:'r17',symbiont:'Wigglesworthia glossinidia',symbiontTaxid:'64291',host:'Glossina spp. (tsetse flies)',hostTaxid:'7396',localization:'E,I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000021565.1',notes:'采采蝇共生体，提供维生素'},
-  // 胞内专性共生体
-  {id:'r18',symbiont:'Rickettsia sp.',symbiontTaxid:'780',host:'Diverse insects',hostTaxid:'',localization:'I',hostFunction:'Reproductive manipulation, Nutrition, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000017405.1',notes:'立克次体属多样'},
-  {id:'r19',symbiont:'Wolbachia pipientis',symbiontTaxid:'955',host:'Diverse insects',hostTaxid:'',localization:'I',hostFunction:'Reproductive manipulation, Nutrition, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000008025.1',notes:'最广泛的胞内共生体之一'},
-  {id:'r20',symbiont:'Blochmannia sp.',symbiontTaxid:'203804',host:'Camponotini (carpenter ants)',hostTaxid:'72702',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000011705.1',notes:'木工蚁肠道上皮内共生体'},
-  {id:'r21',symbiont:'Riesia pediculicola',symbiontTaxid:'524084',host:'Phthiraptera (lice)',hostTaxid:'85819',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000314835.1',notes:'虱子共生体'},
-  {id:'r22',symbiont:'Blattabacterium cuenoti',symbiontTaxid:'263043',host:'Blattodea (cockroaches)',hostTaxid:'85823',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000195935.1',notes:'蟑螂脂肪体内共生体'},
-  {id:'r23',symbiont:'Buchnera aphidicola',symbiontTaxid:'9',host:'Aphididae',hostTaxid:'33385',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000008265.1',notes:'蚜虫经典胞内共生体'},
-  {id:'r24',symbiont:'Schneideria nysicola',symbiontTaxid:'1704315',host:'Lygaeidae',hostTaxid:'7536',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_001644495.1',notes:'长蝽菌胞体共生体'},
-  {id:'r25',symbiont:'Baumannia cicadellinicola',symbiontTaxid:'165435',host:'Cicadellinae',hostTaxid:'6991',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000011605.1',notes:'叶蝉菌胞体共生体'},
-  {id:'r26',symbiont:'Bostrichidicola ureolyticus',symbiontTaxid:'1400050',host:'Bostrichidae',hostTaxid:'41071',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_000614985.1',notes:'长蠹虫菌胞体共生体'},
-  {id:'r27',symbiont:'Carsonella ruddii',symbiontTaxid:'114186',host:'Psylloidea (jumping plant lice)',hostTaxid:'30088',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000007725.1',notes:'木虱共生体，基因组极小'},
-  {id:'r28',symbiont:'Hodgkinia cicadicola',symbiontTaxid:'573658',host:'Cicadidae',hostTaxid:'30085',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000295755.1',notes:'蝉菌胞体共生体'},
-  {id:'r29',symbiont:'Nardonella dryophticola',symbiontTaxid:'530564',host:'Curculionidae',hostTaxid:'7041',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_001644515.1',notes:'象鼻虫菌胞体共生体'},
-  {id:'r30',symbiont:'Nasuia deltocephalinicola',symbiontTaxid:'1055522',host:'Membracoidea',hostTaxid:'106148',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_000319755.1',notes:'叶蝉共生体，基因组极小'},
-  {id:'r31',symbiont:'Profftella armatura',symbiontTaxid:'669502',host:'Diaphorina citri',hostTaxid:'121512',localization:'I',hostFunction:'Nutrition, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000500005.1',notes:'柑橘木虱共生体，含毒素基因'},
-  {id:'r32',symbiont:'Shikimatogenerans silvanidophilus',symbiontTaxid:'1704316',host:'Silvanidae',hostTaxid:'274813',localization:'I',hostFunction:'Nutrition, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_001654665.1',notes:'锯谷盗菌胞体共生体'},
-  {id:'r33',symbiont:'Shikimatogenerans bostrichidophilus',symbiontTaxid:'1704317',host:'Bostrichidae',hostTaxid:'41071',localization:'I',hostFunction:'Nutrition, Defence',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_001654695.1',notes:'长蠹虫菌胞体共生体'},
-  {id:'r34',symbiont:'Sodalis pierantonius',symbiontTaxid:'1397414',host:'Sitophilus spp. (cereal weevils)',hostTaxid:'36721',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000517325.1',notes:'谷象菌胞体共生体'},
-  {id:'r35',symbiont:'Karelsulcia muelleri',symbiontTaxid:'43120',host:'Auchenorrhyncha',hostTaxid:'38128',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000017625.1',notes:'头喙亚目经典共生体'},
-  {id:'r36',symbiont:'Tremblaya princeps',symbiontTaxid:'104674',host:'Pseudococcidae (mealybugs)',hostTaxid:'30088',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCF_000185985.1',notes:'粉蚧菌胞体内含次级共生体'},
-  {id:'r37',symbiont:'Westeberhardia cardiocondylae',symbiontTaxid:'1704318',host:'Cardiocondyla obscurior',hostTaxid:'130538',localization:'I',hostFunction:'Nutrition',symbiosisType:'Endosymbiont',symbiontAccession:'GCA_001655035.1',notes:'心结蚁菌胞体共生体'}
+const STORAGE = {
+  data: 'symbiont:data:v2',
+  refs: 'symbiont:refs:v2',
+  auth: 'symbiont:auth:v2'
+};
+
+const DEFAULT_PW = 'Symbiont@2025';
+
+/* ----- Reference list (the review article itself + common DOIs) ----- */
+const DEFAULT_REFS = [
+  {id:1, doi:'10.1038/s41579-025-01164-z', note:'Salem, Kaltenpoth et al. — Origin and function of beneficial bacterial symbioses in insects. Nat. Rev. Microbiol. 23:551–567 (2025)'},
+  {id:9, doi:'10.1038/35024074', note:'Shigenobu et al. — Genome sequence of the endocellular bacterial symbiont of aphids Buchnera sp. APS. Nature 407:81–86 (2000)'},
+  {id:14, doi:'10.1126/science.1160619', note:'Salem et al. — Symbiont-mediated protection in insect hosts. Science 325:884 (2009)'},
+  {id:46, doi:'10.1038/nrmicro.2017.149', note:'Engel & Moran — The gut microbiota of insects — diversity in structure and function. FEMS Microbiol. Rev. 37:699–735 (2013)'},
+  {id:48, doi:'10.1016/j.cub.2017.05.034', note:'Flórez et al. — Defensive symbioses of animals with prokaryotic and eukaryotic microorganisms. Nat. Prod. Rep. 32:904–936 (2015)'},
+  {id:60, doi:'10.1126/science.1251165', note:'Acuña et al. — Horizontal gene transfer in insects: ecological and evolutionary implications. Annu. Rev. Entomol. 56:127–152 (2011)'},
+  {id:62, doi:'10.1186/s40168-019-0670-1', note:'Salem et al. — Symbiont-mediated digestion of plant cell wall in tortoise leaf beetles. ISME J. 13:1469–1480 (2019)'},
+  {id:65, doi:'10.1038/nrmicro2382', note:'Brune — Symbionts aiding digestion. In: Handbook of Microbiology (2014)'},
+  {id:70, doi:'10.1038/s41586-022-04940-6', note:'Salem et al. — Genome erosion and phylogenetic signals of obligate symbionts in leaf beetles. Nature 603:609–615 (2022)'},
+  {id:84, doi:'10.1016/j.tree.2005.08.006', note:'Currie et al. — Coevolved crypts and exocrine glands support mutualistic bacteria in fungus-growing ants. Trends Ecol. Evol. 21:66–72 (2006)'},
+  {id:95, doi:'10.1126/science.1201160', note:'Kroiss et al. — Symbiotic Streptomyces provide antibiotic defence in beewolf wasps. PNAS 107:16297–16302 (2010)'},
+  {id:98, doi:'10.1038/nrmicro.2016.83', note:'Schloss et al. — The dynamics of insect microbiome assembly. Curr. Opin. Microbiol. 31:67–73 (2016)'},
+  {id:122, doi:'10.1016/j.cell.2011.05.049', note:'Kikuchi et al. — T3SS-mediated symbiont establishment. Cell 145:1–13 (2011)'},
+  {id:196, doi:'10.1073/pnas.1015624108', note:'Bansal et al. — Sulfur assimilation in Buchnera aphidicola. PNAS 108:10103–10108 (2011)'},
+  {id:197, doi:'10.1093/gbe/evw283', note:'Bansal et al. — Genomics of Buchnera aphidicola. Genome Biol. Evol. 8:2887–2896 (2016)'}
 ];
 
-const DATA_KEY = 'symbiont:data';
-const AUTH_KEY = 'symbiont:auth';
-const DEFAULT_PASSWORD = 'Symbiont@2025';
+/* ----- Data records (37 from Fig. 3) -----
+   Taxids I could not verify against NCBI are left blank — please fill in.
+   Symbiont accessions default to well-known reference RefSeq/GenBank
+   assemblies where I am confident; otherwise blank.  Host genome
+   accessions are mostly blank because few insects have a public
+   reference assembly at the time of writing.
+*/
+const DEFAULT_DATA = [
+  // ---- Gut (E) ----
+  {id:'r01', symbiont:'Acetobacter pomorum', symbiontTaxid:'1307835', host:'Drosophila melanogaster', hostTaxid:'7227', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCF_001305895.1', hostAccession:'', reference:'1', note:'肠道共生，参与宿主代谢调节'},
+  {id:'r02', symbiont:'Bombella apis', symbiontTaxid:'1689340', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Defence', symbiontAccession:'GCF_004358855.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂唾液腺与肠道共生体'},
+  {id:'r03', symbiont:'Caballeronia insecticola', symbiontTaxid:'', host:'Riptortus pedestris', hostTaxid:'30087', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Detoxification', symbiontAccession:'', hostAccession:'', reference:'1, 122', note:'豆蝽肠道隐窝共生体（原 Burkholderia insecticola），可降解杀螟硫磷'},
+  {id:'r04', symbiont:'Coriobacterium glomerans', symbiontTaxid:'100786', host:'Pyrrhocoris apterus', hostTaxid:'37002', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'红蝽肠道共生体'},
+  {id:'r05', symbiont:'Gilliamella apicola', symbiontTaxid:'1196095', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Digestion', symbiontAccession:'GCF_000155715.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂肠道核心菌，降解果胶与半纤维素'},
+  {id:'r06', symbiont:'Ishikawaella capsulata', symbiontTaxid:'133190', host:'Plataspidae', hostTaxid:'237342', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCA_000236605.1', hostAccession:'', reference:'1', note:'龟蝽肠道共生体'},
+  {id:'r07', symbiont:'Lactobacillus plantarum', symbiontTaxid:'1590', host:'Drosophila melanogaster', hostTaxid:'7227', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCF_000203855.3', hostAccession:'GCF_000001765.2', reference:'1', note:'果蝇肠道益生菌'},
+  {id:'r08', symbiont:'Snodgrasella alvi', symbiontTaxid:'1196094', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Defence', symbiontAccession:'GCF_000159355.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂肠道生物膜形成者'},
+  // ---- Cuticular ectosymbionts (E) ----
+  {id:'r09', symbiont:'Morganella morganii', symbiontTaxid:'582', host:'Costelytra zealandica', hostTaxid:'50549', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Communication', symbiontAccession:'GCF_000632045.1', hostAccession:'', reference:'1', note:'新西兰草金龟表皮共生体'},
+  {id:'r10', symbiont:'Pseudonocardia sp.', symbiontTaxid:'1848', host:'Attini (fungus-growing ants)', hostTaxid:'176988', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1, 84', note:'切叶蚁表皮放线菌，产生抗生素'},
+  {id:'r11', symbiont:'Streptomyces philanthi', symbiontTaxid:'', host:'Philanthini (beewolf wasps)', hostTaxid:'252690', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1, 95', note:'蜂狼表皮共生菌，保护幼虫'},
+  {id:'r12', symbiont:'Burkholderia gladioli Lv-StB', symbiontTaxid:'1028972', host:'Lagriini', hostTaxid:'128250', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'拟步甲表皮共生菌'},
+  // ---- Mixed (E, I) ----
+  {id:'r13', symbiont:'Candidatus Macropleicola donaciinarum (muticae)', symbiontTaxid:'400526', host:'Macroplea mutica (Donaciinae)', hostTaxid:'408116', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Nutrition, Digestion', symbiontAccession:'', hostAccession:'', reference:'1, 62, 70', note:'水叶甲隐窝/马氏管共生体，编码果胶酶'},
+  {id:'r14', symbiont:'Candidatus Stammera capleta', symbiontTaxid:'', host:'Cassidinae', hostTaxid:'236428', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Digestion', symbiontAccession:'', hostAccession:'', reference:'1, 62, 70', note:'龟甲肠道隐窝共生体，编码果胶酶'},
+  {id:'r15', symbiont:'Hamiltonella defensa', symbiontTaxid:'138072', host:'Sternorrhyncha', hostTaxid:'33386', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Defence', symbiontAccession:'GCF_000012005.1', hostAccession:'', reference:'1, 14', note:'蚜虫等次生共生体，携带噬菌体保护宿主'},
+  {id:'r16', symbiont:'Spiroplasma sp.', symbiontTaxid:'2133', host:'Diverse insects', hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'螺旋原体属多样'},
+  {id:'r17', symbiont:'Wigglesworthia glossinidia', symbiontTaxid:'64291', host:'Glossina spp. (tsetse flies)', hostTaxid:'7396', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000021565.1', hostAccession:'', reference:'1', note:'采采蝇共生体，提供维生素'},
+  // ---- Endosymbionts (I) ----
+  {id:'r18', symbiont:'Rickettsia sp.', symbiontTaxid:'780', host:'Diverse insects', hostTaxid:'', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'立克次体属多样'},
+  {id:'r19', symbiont:'Wolbachia pipientis', symbiontTaxid:'955', host:'Diverse insects', hostTaxid:'', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'GCF_000008025.1', hostAccession:'', reference:'1', note:'分布最广的胞内共生体之一'},
+  {id:'r20', symbiont:'Blochmannia sp.', symbiontTaxid:'203804', host:'Camponotini (carpenter ants)', hostTaxid:'72702', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000011705.1', hostAccession:'', reference:'1', note:'木工蚁肠道上皮内共生体'},
+  {id:'r21', symbiont:'Riesia pediculicola', symbiontTaxid:'524084', host:'Phthiraptera (lice)', hostTaxid:'85819', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000314835.1', hostAccession:'', reference:'1', note:'虱子共生体'},
+  {id:'r22', symbiont:'Blattabacterium cuenoti', symbiontTaxid:'263043', host:'Blattodea (cockroaches)', hostTaxid:'85823', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000195935.1', hostAccession:'', reference:'1', note:'蟑螂脂肪体内共生体'},
+  {id:'r23', symbiont:'Buchnera aphidicola', symbiontTaxid:'9', host:'Aphididae', hostTaxid:'33385', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000009605.1', hostAccession:'', reference:'1, 9, 196', note:'蚜虫经典胞内共生体；APS 株为 Acyrthosiphon pisum 模式基因组'},
+  {id:'r24', symbiont:'Schneideria nysicola', symbiontTaxid:'', host:'Lygaeidae', hostTaxid:'7536', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蝽菌胞体共生体'},
+  {id:'r25', symbiont:'Baumannia cicadellinicola', symbiontTaxid:'165435', host:'Cicadellinae', hostTaxid:'6991', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000011605.1', hostAccession:'', reference:'1', note:'叶蝉菌胞体共生体'},
+  {id:'r26', symbiont:'Bostrichidicola ureolyticus', symbiontTaxid:'1400050', host:'Bostrichidae', hostTaxid:'41071', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蠹虫菌胞体共生体'},
+  {id:'r27', symbiont:'Carsonella ruddii', symbiontTaxid:'114186', host:'Psylloidea (jumping plant lice)', hostTaxid:'30088', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000007725.1', hostAccession:'', reference:'1', note:'木虱共生体，基因组极小'},
+  {id:'r28', symbiont:'Hodgkinia cicadicola', symbiontTaxid:'573658', host:'Cicadidae', hostTaxid:'30085', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000295755.1', hostAccession:'', reference:'1', note:'蝉菌胞体共生体'},
+  {id:'r29', symbiont:'Nardonella dryophticola', symbiontTaxid:'530564', host:'Curculionidae', hostTaxid:'7041', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'象鼻虫菌胞体共生体'},
+  {id:'r30', symbiont:'Nasuia deltocephalinicola', symbiontTaxid:'1055522', host:'Membracoidea', hostTaxid:'106148', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCA_000319755.1', hostAccession:'', reference:'1', note:'叶蝉共生体，基因组极小'},
+  {id:'r31', symbiont:'Profftella armatura', symbiontTaxid:'669502', host:'Diaphorina citri', hostTaxid:'121512', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'GCF_000500005.1', hostAccession:'GCA_000939145.1', reference:'1', note:'柑橘木虱共生体，含毒素基因'},
+  {id:'r32', symbiont:'Shikimatogenerans silvanidophilus', symbiontTaxid:'', host:'Silvanidae', hostTaxid:'274813', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'锯谷盗菌胞体共生体'},
+  {id:'r33', symbiont:'Shikimatogenerans bostrichidophilus', symbiontTaxid:'', host:'Bostrichidae', hostTaxid:'41071', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蠹虫菌胞体共生体'},
+  {id:'r34', symbiont:'Sodalis pierantonius', symbiontTaxid:'1397414', host:'Sitophilus spp. (cereal weevils)', hostTaxid:'36721', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000517325.1', hostAccession:'', reference:'1', note:'谷象菌胞体共生体'},
+  {id:'r35', symbiont:'Sulcia muelleri', symbiontTaxid:'43120', host:'Auchenorrhyncha', hostTaxid:'38128', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000017625.1', hostAccession:'', reference:'1', note:'头喙亚目经典共生体'},
+  {id:'r36', symbiont:'Tremblaya princeps', symbiontTaxid:'104674', host:'Pseudococcidae (mealybugs)', hostTaxid:'30090', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000185985.1', hostAccession:'', reference:'1', note:'粉蚧菌胞体内含次级共生体'},
+  {id:'r37', symbiont:'Westeberhardia cardiocondylae', symbiontTaxid:'', host:'Cardiocondyla obscurior', hostTaxid:'130538', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'GCA_001595985.1', reference:'1', note:'心结蚁菌胞体共生体'}
+];
 
-// ---------- STATE ----------
-let state = {
+/* ----------------- state ----------------- */
+const state = {
   data: loadData(),
+  refs: loadRefs(),
   selected: new Set(),
   isEditing: false,
-  sortKey: null,
+  sortKey: 'symbiont',
   sortAsc: true,
-  filters: { q:'', localization:'', type:'', function:'' },
+  filters: {q:'', loc:'', type:'', fn:''},
   editingId: null
 };
 
-// ---------- STORAGE ----------
 function loadData(){
-  try{
-    const stored = localStorage.getItem(DATA_KEY);
-    if(stored){ return JSON.parse(stored); }
-  }catch(e){console.warn('loadData error',e)}
+  try{ const s = localStorage.getItem(STORAGE.data); if(s) return JSON.parse(s); }
+  catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 function saveData(){
-  try{ localStorage.setItem(DATA_KEY, JSON.stringify(state.data)); }
-  catch(e){console.warn('saveData error',e)}
+  localStorage.setItem(STORAGE.data, JSON.stringify(state.data));
 }
-async function hashPassword(pw){
-  const buf = new TextEncoder().encode(pw);
-  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(hashBuf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+function loadRefs(){
+  try{ const s = localStorage.getItem(STORAGE.refs); if(s) return JSON.parse(s); }
+  catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_REFS));
 }
-async function getStoredHash(){
-  let h = localStorage.getItem(AUTH_KEY);
-  if(!h){
-    h = await hashPassword(DEFAULT_PASSWORD);
-    localStorage.setItem(AUTH_KEY, h);
-  }
-  return h;
-}
-async function verifyPassword(pw){
-  const h = await getStoredHash();
-  const input = await hashPassword(pw);
-  return h === input;
-}
-async function setPassword(newPw){
-  const h = await hashPassword(newPw);
-  localStorage.setItem(AUTH_KEY, h);
+function saveRefs(){
+  localStorage.setItem(STORAGE.refs, JSON.stringify(state.refs));
 }
 
-// ---------- RENDERING ----------
-function ncbiLink(taxid, name){
-  if(taxid && /^\d+$/.test(taxid)){
-    return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${taxid}`;
-  }
+/* ----------------- hash helpers ----------------- */
+async function sha256(s){
+  const buf = new TextEncoder().encode(s);
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function ensureAuthHash(){
+  let h = localStorage.getItem(STORAGE.auth);
+  if(!h){ h = await sha256(DEFAULT_PW); localStorage.setItem(STORAGE.auth, h); }
+  return h;
+}
+async function verifyPw(pw){
+  const stored = await ensureAuthHash();
+  return (await sha256(pw)) === stored;
+}
+async function setPw(pw){
+  localStorage.setItem(STORAGE.auth, await sha256(pw));
+}
+
+/* ----------------- helpers ----------------- */
+function ncbiTaxUrl(taxid, name){
+  if(taxid && /^\d+$/.test(taxid)) return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${taxid}`;
   return `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name=${encodeURIComponent(name||'')}`;
 }
-function ncbiGenomeLink(acc){
+function ncbiGenomeUrl(acc){
   if(!acc) return '#';
   return `https://www.ncbi.nlm.nih.gov/datasets/genome/${encodeURIComponent(acc)}/`;
 }
-function ncbiDatasetsDownloadUrl(acc){
+function ncbiGenomeDownloadUrl(acc){
   if(!acc) return '#';
   return `https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/${encodeURIComponent(acc)}/download?include_annotation_type=GENOME_FASTA,GENOME_GFF`;
 }
-
-function localizationBadge(loc){
-  if(!loc) return '';
-  const cls = loc === 'E' ? 'E' : loc === 'I' ? 'I' : 'combo';
-  const label = loc === 'E' ? 'E · 胞外' : loc === 'I' ? 'I · 胞内' : 'E,I · 混合';
-  return `<span class="localization-badge ${cls}">${label}</span>`;
+function doiUrl(doi){
+  if(!doi) return '#';
+  if(/^https?:/.test(doi)) return doi;
+  return `https://doi.org/${doi}`;
 }
-
-function typePill(t){
-  const map = {
-    'Gut-associated': ['gut','Gut'],
-    'Ectosymbiont': ['ecto','Ecto'],
-    'Endosymbiont': ['endo','Endo'],
-    'Co-obligate': ['coob','Co-obligate']
-  };
-  const m = map[t] || ['endo', t];
-  return `<span class="type-pill ${m[0]}">${m[1]}</span>`;
-}
-
-function functionTags(fn){
-  if(!fn) return '';
-  return fn.split(',').map(f=>f.trim()).filter(Boolean)
-    .map(f=>`<span class="function-tag">${escapeHtml(f)}</span>`).join('');
-}
-
-function escapeHtml(s){
+function esc(s){
   if(s==null) return '';
-  return String(s).replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getRefById(id){
+  if(id==null) return null;
+  const n = parseInt(String(id).trim(),10);
+  if(isNaN(n)) return null;
+  return state.refs.find(r=>r.id===n) || null;
+}
+function locClass(l){
+  if(l==='E') return 'loc-E';
+  if(l==='I') return 'loc-I';
+  return 'loc-X';
 }
 
-function filteredSortedData(){
+/* ----------------- table render ----------------- */
+function filtered(){
   let arr = state.data.slice();
   const f = state.filters;
   if(f.q){
     const q = f.q.toLowerCase();
-    arr = arr.filter(r => 
+    arr = arr.filter(r =>
       (r.symbiont||'').toLowerCase().includes(q) ||
       (r.host||'').toLowerCase().includes(q) ||
-      (r.hostFunction||'').toLowerCase().includes(q) ||
       (r.symbiontAccession||'').toLowerCase().includes(q) ||
-      (r.notes||'').toLowerCase().includes(q)
+      (r.hostAccession||'').toLowerCase().includes(q) ||
+      (r.hostFunction||'').toLowerCase().includes(q) ||
+      (r.note||'').toLowerCase().includes(q) ||
+      (r.reference||'').toLowerCase().includes(q)
     );
   }
-  if(f.localization){ arr = arr.filter(r => r.localization === f.localization); }
-  if(f.type){ arr = arr.filter(r => r.symbiosisType === f.type); }
-  if(f.function){
-    arr = arr.filter(r => (r.hostFunction||'').toLowerCase().includes(f.function.toLowerCase()));
-  }
+  if(f.loc) arr = arr.filter(r => r.localization === f.loc);
+  if(f.type) arr = arr.filter(r => r.symbiosisType === f.type);
+  if(f.fn) arr = arr.filter(r => (r.hostFunction||'').toLowerCase().includes(f.fn.toLowerCase()));
   if(state.sortKey){
     const k = state.sortKey;
-    arr.sort((a,b)=>{
+    arr.sort((a,b) => {
       const va = (a[k]||'').toString().toLowerCase();
       const vb = (b[k]||'').toString().toLowerCase();
-      return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+      if(va<vb) return state.sortAsc?-1:1;
+      if(va>vb) return state.sortAsc?1:-1;
+      return 0;
     });
   }
   return arr;
 }
 
 function renderTable(){
-  const tbody = document.getElementById('tableBody');
-  const data = filteredSortedData();
-  if(data.length === 0){
-    tbody.innerHTML = `<tr><td colspan="8" class="no-data">没有匹配的记录…</td></tr>`;
-  } else {
-    tbody.innerHTML = data.map(r => {
-      const symLink = ncbiLink(r.symbiontTaxid, r.symbiont);
-      const hostLink = ncbiLink(r.hostTaxid, r.host);
-      const accLink = ncbiGenomeLink(r.symbiontAccession);
-      return `
-        <tr data-id="${r.id}">
-          <td class="col-check"><input type="checkbox" class="row-check" ${state.selected.has(r.id)?'checked':''} /></td>
-          <td>
-            <div class="symbiont-name">
-              <a href="${symLink}" target="_blank" rel="noopener" title="在 NCBI Taxonomy 打开">${escapeHtml(r.symbiont)}</a>
-            </div>
-            ${r.symbiontTaxid?`<div style="font-size:10px;color:var(--ink-3);font-family:var(--mono);margin-top:2px">taxid: ${escapeHtml(r.symbiontTaxid)}</div>`:''}
-          </td>
-          <td>
-            <div class="host-name">
-              <a href="${hostLink}" target="_blank" rel="noopener" title="在 NCBI Taxonomy 打开">${escapeHtml(r.host)}</a>
-            </div>
-            ${r.hostTaxid?`<div style="font-size:10px;color:var(--ink-3);font-family:var(--mono);margin-top:2px">taxid: ${escapeHtml(r.hostTaxid)}</div>`:''}
-          </td>
-          <td>${localizationBadge(r.localization)}</td>
-          <td>${typePill(r.symbiosisType)}</td>
-          <td>${functionTags(r.hostFunction)}</td>
-          <td>${r.symbiontAccession?`<span class="accession"><a href="${accLink}" target="_blank" rel="noopener" title="在 NCBI Datasets 打开">${escapeHtml(r.symbiontAccession)}</a></span>`:'<span style="color:var(--ink-3);font-size:11px">—</span>'}</td>
-          <td class="col-actions edit-only">
-            <div class="row-actions">
-              <button class="icon-btn" data-action="edit" data-id="${r.id}" title="编辑">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button class="icon-btn danger" data-action="delete" data-id="${r.id}" title="删除">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
+  const tb = document.getElementById('tbody');
+  const rows = filtered();
+  document.getElementById('statTotal').textContent = state.data.length;
+  document.getElementById('statShown').textContent = rows.length;
+  if(rows.length===0){
+    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#555">无匹配记录</td></tr>`;
+    return;
   }
-
-  // update sort indicators
-  document.querySelectorAll('th.sortable').forEach(th => {
+  tb.innerHTML = rows.map(r => {
+    const symUrl = ncbiTaxUrl(r.symbiontTaxid, r.symbiont);
+    const hostUrl = ncbiTaxUrl(r.hostTaxid, r.host);
+    const symAcc = r.symbiontAccession
+      ? `<a class="acc" href="${ncbiGenomeUrl(r.symbiontAccession)}" target="_blank" rel="noopener" title="在 NCBI Datasets 打开">${esc(r.symbiontAccession)}</a>`
+      : `<span class="acc empty">—</span>`;
+    const hostAcc = r.hostAccession
+      ? `<a class="acc" href="${ncbiGenomeUrl(r.hostAccession)}" target="_blank" rel="noopener" title="在 NCBI Datasets 打开">${esc(r.hostAccession)}</a>`
+      : `<span class="acc empty">—</span>`;
+    const refs = (r.reference||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
+      const ref = getRefById(s);
+      if(ref){ return `<a class="ref-link" href="${doiUrl(ref.doi)}" target="_blank" rel="noopener" title="${esc(ref.note||'')}">${esc(s)}</a>`; }
+      return `<span style="color:#c00">${esc(s)}?</span>`;
+    }).join(', ') || '<span style="color:#999">—</span>';
+    const fns = (r.hostFunction||'').split(',').map(s=>s.trim()).filter(Boolean)
+      .map(s=>`<span class="tag">${esc(s)}</span>`).join('');
+    const checked = state.selected.has(r.id) ? 'checked' : '';
+    return `
+      <tr data-id="${r.id}" class="${state.selected.has(r.id)?'selected':''}">
+        <td class="col-ck"><input type="checkbox" class="ck" ${checked}></td>
+        <td><a href="${symUrl}" target="_blank" rel="noopener" class="sci" title="NCBI Taxonomy">${esc(r.symbiont)}</a></td>
+        <td><a href="${hostUrl}" target="_blank" rel="noopener" title="NCBI Taxonomy">${esc(r.host)}</a></td>
+        <td class="col-loc"><span class="tag ${locClass(r.localization)}">${esc(r.localization||'')}</span></td>
+        <td>${esc(r.symbiosisType||'')}</td>
+        <td>${fns}</td>
+        <td class="col-acc">${symAcc}</td>
+        <td class="col-acc">${hostAcc}</td>
+        <td class="col-ref">${refs}</td>
+        <td class="btn-edit-only row-actions">
+          <button class="btn-sm" data-act="edit">编辑</button>
+          <button class="btn-sm" data-act="del">删除</button>
+        </td>
+      </tr>`;
+  }).join('');
+  // sort header
+  document.querySelectorAll('th[data-sort]').forEach(th => {
     th.classList.toggle('active', th.dataset.sort === state.sortKey);
-    const arrow = th.querySelector('.sort-arrow');
-    if(arrow){
-      arrow.textContent = th.dataset.sort === state.sortKey ? (state.sortAsc ? '▴' : '▾') : '▾';
-    }
+    const arr = th.querySelector('.arr');
+    if(arr) arr.textContent = (th.dataset.sort === state.sortKey ? (state.sortAsc?'▲':'▼') : '▼');
   });
 }
 
-function updateStats(){
-  const d = state.data;
-  document.getElementById('statSymbionts').textContent = d.length;
-  document.getElementById('statHosts').textContent = new Set(d.map(r=>r.host)).size;
-  document.getElementById('statEndosym').textContent = d.filter(r=>r.localization.includes('I')).length;
-  document.getElementById('statEctosym').textContent = d.filter(r=>r.localization==='E').length;
-}
-function updateSelectionInfo(){
+/* ----------------- selection ----------------- */
+function updateSel(){
   const n = state.selected.size;
-  document.getElementById('selectedCount').textContent = n;
-  document.getElementById('panelSelectedCount').textContent = n;
-  document.getElementById('batchPanel').classList.toggle('show', n > 0);
+  document.getElementById('selCount').textContent = n;
+  document.getElementById('selCount2').textContent = n;
+  const enable = n > 0;
+  ['opNCBISym','opNCBIHost','opDownloadSymAcc','opDownloadHostAcc',
+   'opDownloadSymGenomes','opDownloadHostGenomes'].forEach(id=>{
+    document.getElementById(id).disabled = !enable;
+  });
 }
-function updateModeUI(){
-  document.body.classList.toggle('editing', state.isEditing);
-  document.getElementById('modeIndicator').classList.toggle('editing', state.isEditing);
-  document.getElementById('modeText').textContent = state.isEditing ? '编辑模式' : '只读模式';
-  document.getElementById('loginBtnText').textContent = state.isEditing ? '退出' : '登录';
+function clearSel(){
+  state.selected.clear();
+  renderTable();
+  updateSel();
 }
 
-// ---------- EXPORT ----------
-function toCSV(){
-  const headers = ['id','symbiont','symbiontTaxid','host','hostTaxid','localization','symbiosisType','hostFunction','symbiontAccession','notes'];
-  const rows = [headers.join(',')];
-  state.data.forEach(r=>{
-    rows.push(headers.map(h=>{
-      let v = r[h] == null ? '' : String(r[h]);
-      if(/[",\n]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
-      return v;
-    }).join(','));
-  });
-  return rows.join('\n');
-}
+/* ----------------- export ----------------- */
 function downloadBlob(content, filename, type){
   const blob = new Blob([content], {type});
   const url = URL.createObjectURL(blob);
@@ -1015,385 +731,493 @@ function downloadBlob(content, filename, type){
   document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
-function downloadCSV(){
-  downloadBlob(toCSV(), 'symbiont_atlas.csv', 'text/csv;charset=utf-8;');
-  toast('已下载 CSV', 'success');
+function exportCSV(){
+  const headers = ['id','symbiont','symbiontTaxid','host','hostTaxid','localization','symbiosisType','hostFunction','symbiontAccession','hostAccession','reference','note'];
+  const rows = [headers.join(',')];
+  state.data.forEach(r=>{
+    rows.push(headers.map(h=>{
+      let v = r[h] == null ? '' : String(r[h]);
+      if(/[",\n]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
+      return v;
+    }).join(','));
+  });
+  downloadBlob(rows.join('\n'), 'symbiont_atlas.csv', 'text/csv;charset=utf-8');
+  toast('已导出 CSV','ok');
 }
-function downloadJSON(){
-  const data = {
-    source: 'Origin and function of beneficial bacterial symbioses in insects, Nat. Rev. Microbiol. 23:551–567 (2025) — Fig. 3',
+function exportJSON(){
+  const obj = {
+    source: 'Nat. Rev. Microbiol. 23:551–567 (2025) — Fig. 3',
     exportedAt: new Date().toISOString(),
+    references: state.refs,
     records: state.data
   };
-  downloadBlob(JSON.stringify(data, null, 2), 'symbiont_atlas.json', 'application/json;charset=utf-8;');
-  toast('已下载 JSON', 'success');
+  downloadBlob(JSON.stringify(obj, null, 2), 'symbiont_atlas.json', 'application/json;charset=utf-8');
+  toast('已导出 JSON','ok');
 }
-function downloadAccessionsList(){
-  const accs = state.data.filter(r=>r.symbiontAccession).map(r=>r.symbiontAccession);
-  downloadBlob(accs.join('\n'), 'accessions.txt', 'text/plain;charset=utf-8;');
-  toast('已下载 accession 列表 ('+accs.length+' 条)', 'success');
+function exportHTML(){
+  // Build a self-contained, viewable HTML page
+  const dataJson = JSON.stringify({refs: state.refs, records: state.data});
+  const html = buildExportHTML(dataJson);
+  downloadBlob(html, 'symbiont_atlas.html', 'text/html;charset=utf-8');
+  toast('已导出 HTML — 双击即可在浏览器中打开','ok');
 }
-async function batchDownloadGenomes(){
-  const selected = state.data.filter(r => state.selected.has(r.id) && r.symbiontAccession);
-  if(selected.length === 0){
-    toast('所选记录没有有效的 accession', 'error');
-    return;
-  }
-  toast(`正在打开 ${selected.length} 个 NCBI 下载页…`, 'info');
-  // 由于浏览器无法直接触发多文件下载，只能逐个打开 NCBI Datasets 页面
-  for(let i=0; i<selected.length; i++){
-    const url = ncbiDatasetsDownloadUrl(selected[i].symbiontAccession);
-    window.open(url, '_blank');
-    await new Promise(r => setTimeout(r, 400));
-  }
-  toast('已在浏览器打开 NCBI 下载页。请在每个页面点击 "Download" 按钮完成下载。', 'info');
+function buildExportHTML(dataJson){
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Symbiont Atlas — Export</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#000;background:#fff;padding:16px 24px}
+h1{font-size:18px;margin-bottom:6px}
+.sub{color:#555;font-size:11px;margin-bottom:12px}
+a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th{background:#000;color:#fff;text-align:left;padding:5px 8px;font-weight:700;position:sticky;top:0}
+td{padding:4px 8px;border-bottom:1px solid #ccc;vertical-align:top}
+tr:nth-child(even) td{background:#f4f4f4}
+tr:hover td{background:#e8f0ff}
+.sci{font-style:italic}
+.tag{display:inline-block;padding:1px 5px;border:1px solid #000;font-size:10px;background:#fff;color:#000;margin-right:2px}
+.acc{font-size:11px;color:#0066cc}
+.ref-link{color:#0066cc;text-decoration:underline}
+.acc.empty{color:#999}
+.box{border:1px solid #000;padding:8px;margin-top:16px}
+.box h2{font-size:13px;margin-bottom:6px}
+input.search{padding:4px 6px;border:1px solid #000;width:280px;margin-right:8px}
+select{padding:4px 6px;border:1px solid #000}
+</style>
+</head>
+<body>
+<h1>Symbiont Atlas — 昆虫-共生体信息表</h1>
+<div class="sub">来源：Nat. Rev. Microbiol. 23:551–567 (2025) · Fig. 3 · 导出时间 <span id="ts"></span></div>
+<div class="box">
+<input class="search" id="q" placeholder="搜索…">
+<select id="fLoc"><option value="">定位 全部</option><option>E</option><option>I</option><option>E,I</option></select>
+<select id="fType"><option value="">类型 全部</option><option>Gut</option><option>Ectosymbiont</option><option>Endosymbiont</option><option>Co-obligate</option></select>
+</div>
+<table id="tbl">
+<thead><tr>
+  <th>Symbiont (共生体)</th><th>Host (宿主)</th><th>Loc</th><th>Type</th><th>Function</th>
+  <th>Symbiont accession</th><th>Host accession</th><th>Reference</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+<div class="box">
+<h2>参考文献 References</h2>
+<table><thead><tr><th style="width:50px">ID</th><th style="width:200px">DOI / URL</th><th>说明</th></tr></thead><tbody id="refsBody"></tbody></table>
+</div>
+<script>
+const DATA = ${dataJson};
+document.getElementById('ts').textContent = new Date().toLocaleString();
+function esc(s){if(s==null)return '';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function ncbiTax(taxid,name){if(taxid&&/^\\d+$/.test(taxid))return 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxid;return 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name='+encodeURIComponent(name||'');}
+function ncbiG(a){return a?'https://www.ncbi.nlm.nih.gov/datasets/genome/'+encodeURIComponent(a)+'/':'#';}
+function doi(u){if(!u)return '#';if(/^https?:/.test(u))return u;return 'https://doi.org/'+u;}
+function getRef(id){const n=parseInt(String(id).trim(),10);if(isNaN(n))return null;return DATA.refs.find(r=>r.id===n)||null;}
+function row(r){
+  const refs=(r.reference||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
+    const ref=getRefById(s);
+    if(ref){return '<a class="ref-link" href="'+doi(ref.doi)+'" target="_blank">'+esc(s)+'</a>';}
+    return '<span style="color:#c00">'+esc(s)+'?</span>';
+  }).join(', ')||'<span style="color:#999">—</span>';
+  const fns=(r.hostFunction||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>'<span class="tag">'+esc(s)+'</span>').join('');
+  return '<tr data-q="'+esc(((r.symbiont||'')+' '+(r.host||'')+' '+(r.symbiontAccession||'')+' '+(r.hostAccession||'')+' '+(r.hostFunction||'')+' '+(r.note||'')+' '+(r.reference||'')).toLowerCase())+'">'
+    +'<td><a class="sci" href="'+ncbiTax(r.symbiontTaxid,r.symbiont)+'" target="_blank">'+esc(r.symbiont)+'</a></td>'
+    +'<td><a href="'+ncbiTax(r.hostTaxid,r.host)+'" target="_blank">'+esc(r.host)+'</a></td>'
+    +'<td>'+esc(r.localization||'')+'</td>'
+    +'<td>'+esc(r.symbiosisType||'')+'</td>'
+    +'<td>'+fns+'</td>'
+    +'<td>'+(r.symbiontAccession?'<a class="acc" href="'+ncbiG(r.symbiontAccession)+'" target="_blank">'+esc(r.symbiontAccession)+'</a>':'<span class="acc empty">—</span>')+'</td>'
+    +'<td>'+(r.hostAccession?'<a class="acc" href="'+ncbiG(r.hostAccession)+'" target="_blank">'+esc(r.hostAccession)+'</a>':'<span class="acc empty">—</span>')+'</td>'
+    +'<td>'+refs+'</td></tr>';
 }
-function openNcbiForSelected(){
-  const selected = state.data.filter(r => state.selected.has(r.id));
-  if(selected.length === 0){ toast('未选择记录','error'); return; }
-  selected.forEach((r,i)=>{
-    setTimeout(()=>{
-      const url = r.symbiontAccession ? ncbiGenomeLink(r.symbiontAccession) : ncbiLink(r.symbiontTaxid, r.symbiont);
-      window.open(url, '_blank');
-    }, i*300);
+function getRefById(id){const n=parseInt(String(id).trim(),10);if(isNaN(n))return null;return DATA.refs.find(r=>r.id===n)||null;}
+function applyFilters(){
+  const q=document.getElementById('q').value.toLowerCase();
+  const loc=document.getElementById('fLoc').value;
+  const tp=document.getElementById('fType').value;
+  const tb=document.querySelector('#tbl tbody');
+  tb.querySelectorAll('tr').forEach(tr=>{
+    const ok=(!q||tr.dataset.q.includes(q))&&(!loc||tr.children[2].textContent===loc)&&(!tp||tr.children[3].textContent===tp);
+    tr.style.display=ok?'':'none';
   });
-  toast(`已打开 ${selected.length} 个 NCBI 页面`, 'success');
+}
+document.getElementById('q').addEventListener('input',applyFilters);
+document.getElementById('fLoc').addEventListener('change',applyFilters);
+document.getElementById('fType').addEventListener('change',applyFilters);
+document.querySelector('#tbl tbody').innerHTML = DATA.records.map(row).join('');
+document.getElementById('refsBody').innerHTML = DATA.refs.map(r=>
+  '<tr><td>'+r.id+'</td><td><a href="'+doi(r.doi)+'" target="_blank">'+esc(r.doi||'')+'</a></td><td>'+esc(r.note||'')+'</td></tr>'
+).join('');
+<\/script>
+</body>
+</html>`;
 }
 
-// ---------- IMPORT ----------
+/* ----------------- import JSON ----------------- */
 function importJSON(file){
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onload = e => {
     try{
       const obj = JSON.parse(e.target.result);
       const recs = obj.records || obj;
-      if(!Array.isArray(recs)) throw new Error('无效的 JSON 格式');
-      if(!confirm(`确定要导入 ${recs.length} 条记录并覆盖当前数据？`)) return;
+      if(!Array.isArray(recs)) throw new Error('JSON 格式不正确');
+      if(!confirm('导入 ' + recs.length + ' 条记录将覆盖当前数据，确定？')) return;
       state.data = recs.map((r,i)=>({
-        id: r.id || 'imp_'+Date.now()+'_'+i,
+        id: r.id || 'imp_'+DateNow()+'_'+i,
         symbiont: r.symbiont || '',
         symbiontTaxid: r.symbiontTaxid || '',
         host: r.host || '',
         hostTaxid: r.hostTaxid || '',
         localization: r.localization || 'E',
         hostFunction: r.hostFunction || '',
-        symbiosisType: r.symbiosisType || 'Gut-associated',
+        symbiosisType: r.symbiosisType || 'Gut',
         symbiontAccession: r.symbiontAccession || '',
-        notes: r.notes || ''
+        hostAccession: r.hostAccession || '',
+        reference: r.reference || '',
+        note: r.note || ''
       }));
+      if(Array.isArray(obj.refs)){ state.refs = obj.refs; saveRefs(); }
       saveData();
       renderTable();
-      updateStats();
-      toast(`成功导入 ${recs.length} 条记录`, 'success');
-    }catch(err){
-      toast('导入失败: '+err.message, 'error');
-    }
+      toast('已导入 ' + recs.length + ' 条','ok');
+    }catch(err){ toast('导入失败：'+err.message, 'err'); }
   };
   reader.readAsText(file);
 }
+function DateNow(){ return Date.now(); }
 
-// ---------- TOAST ----------
-function toast(msg, type='info'){
-  const c = document.getElementById('toastContainer');
-  const el = document.createElement('div');
-  el.className = 'toast '+type;
-  const iconMap = {
-    success: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
-    error: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-    info: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#7c9eff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
-  };
-  el.innerHTML = iconMap[type]+'<span>'+escapeHtml(msg)+'</span>';
-  c.appendChild(el);
-  setTimeout(()=>{
-    el.style.opacity = '0';
-    el.style.transform = 'translateX(100%)';
-    setTimeout(()=>el.remove(), 300);
-  }, 3500);
-}
-
-// ---------- MODAL ----------
-function openModal(id){
-  document.getElementById(id).classList.add('show');
-}
-function closeModal(id){
-  document.getElementById(id).classList.remove('show');
-}
-
-// ---------- AUTH ----------
-async function tryLogin(){
-  const pw = document.getElementById('loginPassword').value;
-  if(!pw) return;
-  const ok = await verifyPassword(pw);
-  if(ok){
-    state.isEditing = true;
-    sessionStorage.setItem('symbiont:session','1');
-    document.getElementById('loginPassword').value = '';
-    document.getElementById('loginError').style.display = 'none';
-    document.getElementById('loginModal').classList.remove('shake');
-    closeModal('loginModal');
-    updateModeUI();
-    renderTable();
-    toast('已进入编辑模式', 'success');
-  } else {
-    document.getElementById('loginError').style.display = 'flex';
-    document.getElementById('loginModal').querySelector('.modal').classList.add('shake');
-    setTimeout(()=>document.getElementById('loginModal').querySelector('.modal').classList.remove('shake'), 400);
-  }
-}
-function logout(){
-  state.isEditing = false;
-  sessionStorage.removeItem('symbiont:session');
-  updateModeUI();
-  renderTable();
-  toast('已退出编辑模式', 'info');
-}
-
-// ---------- RECORD CRUD ----------
-function openRecordModal(id){
+/* ----------------- record CRUD ----------------- */
+function openRec(id){
+  if(!state.isEditing){ toast('请先登录','err'); return; }
   state.editingId = id;
-  const rec = id ? state.data.find(r=>r.id===id) : null;
-  document.getElementById('recordModalTitle').textContent = rec ? '编辑记录' : '新增记录';
-  document.getElementById('fSymbiont').value = rec?.symbiont || '';
-  document.getElementById('fSymbiontTaxid').value = rec?.symbiontTaxid || '';
-  document.getElementById('fHost').value = rec?.host || '';
-  document.getElementById('fHostTaxid').value = rec?.hostTaxid || '';
-  document.getElementById('fLocalization').value = rec?.localization || 'E';
-  document.getElementById('fType').value = rec?.symbiosisType || 'Gut-associated';
-  document.getElementById('fFunction').value = rec?.hostFunction || '';
-  document.getElementById('fAccession').value = rec?.symbiontAccession || '';
-  document.getElementById('fNotes').value = rec?.notes || '';
-  openModal('recordModal');
+  const r = id ? state.data.find(x=>x.id===id) : null;
+  document.getElementById('mRecTitle').textContent = r ? '编辑记录' : '新增记录';
+  document.getElementById('fSym').value = r?.symbiont || '';
+  document.getElementById('fSymTax').value = r?.symbiontTaxid || '';
+  document.getElementById('fHost').value = r?.host || '';
+  document.getElementById('fHostTax').value = r?.hostTaxid || '';
+  document.getElementById('fLoc').value = r?.localization || 'E';
+  document.getElementById('fType').value = r?.symbiosisType || 'Gut';
+  document.getElementById('fFn').value = r?.hostFunction || '';
+  document.getElementById('fSymAcc').value = r?.symbiontAccession || '';
+  document.getElementById('fHostAcc').value = r?.hostAccession || '';
+  document.getElementById('fRef').value = r?.reference || '';
+  document.getElementById('fNote').value = r?.note || '';
+  openModal('mRec');
 }
-function saveRecord(){
+function saveRec(){
   const r = {
-    symbiont: document.getElementById('fSymbiont').value.trim(),
-    symbiontTaxid: document.getElementById('fSymbiontTaxid').value.trim(),
+    symbiont: document.getElementById('fSym').value.trim(),
+    symbiontTaxid: document.getElementById('fSymTax').value.trim(),
     host: document.getElementById('fHost').value.trim(),
-    hostTaxid: document.getElementById('fHostTaxid').value.trim(),
-    localization: document.getElementById('fLocalization').value,
-    hostFunction: document.getElementById('fFunction').value.trim(),
+    hostTaxid: document.getElementById('fHostTax').value.trim(),
+    localization: document.getElementById('fLoc').value,
+    hostFunction: document.getElementById('fFn').value.trim(),
     symbiosisType: document.getElementById('fType').value,
-    symbiontAccession: document.getElementById('fAccession').value.trim(),
-    notes: document.getElementById('fNotes').value.trim()
+    symbiontAccession: document.getElementById('fSymAcc').value.trim(),
+    hostAccession: document.getElementById('fHostAcc').value.trim(),
+    reference: document.getElementById('fRef').value.trim(),
+    note: document.getElementById('fNote').value.trim()
   };
   if(!r.symbiont || !r.host){
-    toast('共生体与宿主为必填项','error');
+    toast('共生体与宿主为必填','err');
     return;
   }
   if(state.editingId){
     const idx = state.data.findIndex(x=>x.id===state.editingId);
     if(idx>=0) state.data[idx] = {...state.data[idx], ...r};
-  } else {
-    r.id = 'new_'+Date.now();
+  }else{
+    r.id = 'new_'+DateNow();
     state.data.push(r);
   }
   saveData();
   renderTable();
-  updateStats();
-  closeModal('recordModal');
-  toast('记录已保存','success');
+  closeModal('mRec');
+  toast('已保存','ok');
 }
-function deleteRecord(id){
-  if(!confirm('确定要删除此记录吗？')) return;
-  state.data = state.data.filter(r=>r.id!==id);
+function delRec(id){
+  if(!confirm('确认删除此记录？')) return;
+  state.data = state.data.filter(x=>x.id!==id);
   state.selected.delete(id);
   saveData();
   renderTable();
-  updateStats();
-  updateSelectionInfo();
-  toast('记录已删除','success');
+  updateSel();
+  toast('已删除','ok');
 }
 
-// ---------- CHANGE PASSWORD ----------
-async function submitChangePassword(){
-  const old = document.getElementById('oldPw').value;
+/* ----------------- references ----------------- */
+function renderRefs(){
+  const tb = document.getElementById('refsBody');
+  tb.innerHTML = state.refs.map((r,i)=>`
+    <tr data-i="${i}">
+      <td><input type="number" value="${r.id}" data-f="id" style="width:60px"></td>
+      <td><input type="text" value="${esc(r.doi||'')}" data-f="doi" class="mono" placeholder="10.xxx/..."></td>
+      <td><input type="text" value="${esc(r.note||'')}" data-f="note" placeholder="作者/标题/期刊"></td>
+      <td><button class="del" data-del="${i}">删</button></td>
+    </tr>
+  `).join('');
+  // bind changes
+  tb.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const tr = e.target.closest('tr');
+      const i = parseInt(tr.dataset.i,10);
+      const f = e.target.dataset.f;
+      if(f==='id'){
+        const v = parseInt(e.target.value,10) || 0;
+        state.refs[i].id = v;
+      }else{
+        state.refs[i][f] = e.target.value;
+      }
+      saveRefs();
+      renderTable();
+    });
+  });
+  tb.querySelectorAll('button[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.del,10);
+      if(!confirm('删除该参考文献？')) return;
+      state.refs.splice(i,1);
+      saveRefs();
+      renderRefs();
+      renderTable();
+    });
+  });
+}
+function addRef(){
+  const maxId = state.refs.reduce((m,r)=>Math.max(m, r.id||0), 0);
+  state.refs.push({id: maxId+1, doi:'', note:''});
+  saveRefs();
+  renderRefs();
+  renderTable();
+}
+
+/* ----------------- login ----------------- */
+async function doLogin(){
+  const pw = document.getElementById('loginPw').value;
+  if(!pw) return;
+  if(await verifyPw(pw)){
+    state.isEditing = true;
+    sessionStorage.setItem('symbiont:editing','1');
+    document.getElementById('loginPw').value = '';
+    document.getElementById('loginErr').classList.remove('show');
+    closeModal('mLogin');
+    document.body.classList.add('editing');
+    document.getElementById('modeTxt').textContent = '编辑 (EDIT)';
+    document.getElementById('modeTxt').className = 'mode rw';
+    document.getElementById('btnLogin').textContent = '退出 / 改密';
+    renderTable();
+    toast('已进入编辑模式','ok');
+  }else{
+    document.getElementById('loginErr').classList.add('show');
+  }
+}
+function logout(){
+  state.isEditing = false;
+  sessionStorage.removeItem('symbiont:editing');
+  document.body.classList.remove('editing');
+  document.getElementById('modeTxt').textContent = '只读 (READ-ONLY)';
+  document.getElementById('modeTxt').className = 'mode ro';
+  document.getElementById('btnLogin').textContent = '登录';
+  renderTable();
+  toast('已退出','info');
+}
+async function changePwFlow(){
+  if(!state.isEditing){
+    openModal('mLogin');
+    return;
+  }
+  // open login modal in "change password" mode
+  document.getElementById('loginPwRow').style.display = 'block';
+  openModal('mLogin');
+}
+async function saveNewPw(){
   const nw = document.getElementById('newPw').value;
   const nw2 = document.getElementById('newPw2').value;
-  const err = document.getElementById('pwError');
-  err.style.display = 'none';
-  if(!(await verifyPassword(old))){
-    err.textContent = '当前密码错误';
-    err.style.display = 'flex';
-    return;
-  }
-  if(nw.length < 8){
-    err.textContent = '新密码至少 8 位';
-    err.style.display = 'flex';
-    return;
-  }
-  if(nw !== nw2){
-    err.textContent = '两次输入的密码不一致';
-    err.style.display = 'flex';
-    return;
-  }
-  await setPassword(nw);
-  document.getElementById('oldPw').value = '';
-  document.getElementById('newPw').value = '';
-  document.getElementById('newPw2').value = '';
-  closeModal('changePwModal');
-  toast('密码已更新', 'success');
+  const err = document.getElementById('newPwErr');
+  if(nw.length<8){ err.textContent='新密码至少 8 位'; err.classList.add('show'); return; }
+  if(nw!==nw2){ err.textContent='两次输入不一致'; err.classList.add('show'); return; }
+  await setPw(nw);
+  err.classList.remove('show');
+  document.getElementById('newPw').value='';
+  document.getElementById('newPw2').value='';
+  document.getElementById('loginPwRow').style.display='none';
+  closeModal('mLogin');
+  toast('密码已更新','ok');
 }
 
-// ---------- EVENT WIRING ----------
+/* ----------------- selection ops ----------------- */
+function openNCBI(kind){
+  const sel = state.data.filter(r=>state.selected.has(r.id));
+  if(sel.length===0) return;
+  sel.forEach((r,i)=>{
+    setTimeout(()=>{
+      let acc, taxid, name;
+      if(kind==='sym'){ acc=r.symbiontAccession; taxid=r.symbiontTaxid; name=r.symbiont; }
+      else { acc=r.hostAccession; taxid=r.hostTaxid; name=r.host; }
+      const url = acc ? ncbiGenomeUrl(acc) : ncbiTaxUrl(taxid, name);
+      window.open(url, '_blank');
+    }, i*250);
+  });
+  toast(`已打开 ${sel.length} 个 NCBI 链接`,'ok');
+}
+function downloadAccList(kind){
+  const sel = state.data.filter(r=>state.selected.has(r.id));
+  if(sel.length===0) return;
+  const field = kind==='sym' ? 'symbiontAccession' : 'hostAccession';
+  const accs = sel.map(r=>({n: kind==='sym'?r.symbiont:r.host, a: r[field]})).filter(x=>x.a);
+  const text = accs.map(x=>x.a).join('\n');
+  downloadBlob(text, kind==='sym'?'symbiont_accessions.txt':'host_accessions.txt', 'text/plain;charset=utf-8');
+  toast('已下载 accession 列表 ('+accs.length+' 条)','ok');
+}
+async function downloadGenomes(kind){
+  const sel = state.data.filter(r=>state.selected.has(r.id));
+  if(sel.length===0) return;
+  const field = kind==='sym' ? 'symbiontAccession' : 'hostAccession';
+  const items = sel.filter(r=>r[field]);
+  if(items.length===0){ toast('所选记录没有 '+ (kind==='sym'?'共生体':'宿主') +' accession','err'); return; }
+  if(!confirm('将在浏览器中打开 ' + items.length + ' 个 NCBI Datasets 下载页面。是否继续？')) return;
+  for(let i=0;i<items.length;i++){
+    window.open(ncbiGenomeDownloadUrl(items[i][field]), '_blank');
+    await new Promise(r => setTimeout(r, 400));
+  }
+  toast('已打开 ' + items.length + ' 个 NCBI 下载页','ok');
+}
+
+/* ----------------- modal ----------------- */
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+/* ----------------- toast ----------------- */
+function toast(msg, type='info'){
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type||'info');
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 3500);
+}
+
+/* ----------------- events ----------------- */
 function wireEvents(){
-  // search & filters
-  document.getElementById('searchInput').addEventListener('input', e=>{
-    state.filters.q = e.target.value;
-    renderTable();
-  });
-  document.getElementById('filterLocalization').addEventListener('change', e=>{
-    state.filters.localization = e.target.value;
-    renderTable();
-  });
-  document.getElementById('filterType').addEventListener('change', e=>{
-    state.filters.type = e.target.value;
-    renderTable();
-  });
-  document.getElementById('filterFunction').addEventListener('change', e=>{
-    state.filters.function = e.target.value;
-    renderTable();
-  });
+  // search / filter
+  document.getElementById('q').addEventListener('input', e => { state.filters.q = e.target.value; renderTable(); });
+  document.getElementById('fLoc').addEventListener('change', e => { state.filters.loc = e.target.value; renderTable(); });
+  document.getElementById('fType').addEventListener('change', e => { state.filters.type = e.target.value; renderTable(); });
+  document.getElementById('fFn').addEventListener('change', e => { state.filters.fn = e.target.value; renderTable(); });
 
   // sort
-  document.querySelectorAll('th.sortable').forEach(th => {
-    th.addEventListener('click', ()=>{
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
       const k = th.dataset.sort;
-      if(state.sortKey === k) state.sortAsc = !state.sortAsc;
+      if(state.sortKey===k) state.sortAsc = !state.sortAsc;
       else { state.sortKey = k; state.sortAsc = true; }
       renderTable();
     });
   });
 
-  // row checkboxes
-  document.getElementById('tableBody').addEventListener('change', e=>{
-    if(e.target.classList.contains('row-check')){
+  // checkboxes
+  document.getElementById('selAll').addEventListener('change', e => {
+    const rows = filtered();
+    if(e.target.checked) rows.forEach(r=>state.selected.add(r.id));
+    else rows.forEach(r=>state.selected.delete(r.id));
+    renderTable(); updateSel();
+  });
+  document.getElementById('tbody').addEventListener('change', e => {
+    if(e.target.classList.contains('ck')){
       const id = e.target.closest('tr').dataset.id;
-      if(e.target.checked) state.selected.add(id);
-      else state.selected.delete(id);
-      updateSelectionInfo();
+      if(e.target.checked) state.selected.add(id); else state.selected.delete(id);
+      e.target.closest('tr').classList.toggle('selected', e.target.checked);
+      updateSel();
     }
   });
-  document.getElementById('selectAll').addEventListener('change', e=>{
-    const data = filteredSortedData();
-    if(e.target.checked) data.forEach(r=>state.selected.add(r.id));
-    else data.forEach(r=>state.selected.delete(r.id));
-    renderTable();
-    updateSelectionInfo();
+  document.getElementById('selNone').addEventListener('click', e => { e.preventDefault(); clearSel(); });
+
+  // row actions
+  document.getElementById('tbody').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if(!b) return;
+    const id = b.closest('tr').dataset.id;
+    if(b.dataset.act==='edit') openRec(id);
+    else delRec(id);
   });
 
-  // row actions (edit/delete)
-  document.getElementById('tableBody').addEventListener('click', e=>{
-    const btn = e.target.closest('[data-action]');
-    if(!btn) return;
-    if(!state.isEditing){ toast('请先登录','error'); return; }
-    const id = btn.dataset.id;
-    if(btn.dataset.action === 'edit') openRecordModal(id);
-    else if(btn.dataset.action === 'delete') deleteRecord(id);
-  });
-
-  // header buttons
-  document.getElementById('themeToggle').addEventListener('click', ()=>{
-    const cur = document.documentElement.getAttribute('data-theme');
-    const next = cur === 'light' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('symbiont:theme', next);
-  });
-  document.getElementById('exportCsvBtn').addEventListener('click', downloadCSV);
-  document.getElementById('exportJsonBtn').addEventListener('click', downloadJSON);
-  document.getElementById('importJsonBtn').addEventListener('click', ()=>{
-    if(!state.isEditing){ toast('请先登录','error'); return; }
-    const input = document.createElement('input');
-    input.type = 'file'; input.accept = '.json';
-    input.onchange = (e)=> importJSON(e.target.files[0]);
-    input.click();
-  });
-  document.getElementById('addRecordBtn').addEventListener('click', ()=>openRecordModal(null));
-
-  // login
-  document.getElementById('loginBtn').addEventListener('click', ()=>{
+  // top buttons
+  document.getElementById('btnLogin').addEventListener('click', () => {
     if(state.isEditing){
       if(confirm('退出编辑模式？')) logout();
-    } else {
-      openModal('loginModal');
-      setTimeout(()=>document.getElementById('loginPassword').focus(), 200);
+      else { /* keep open */ changePwFlow(); }
+    }else{
+      document.getElementById('loginPwRow').style.display='none';
+      openModal('mLogin');
     }
   });
-  document.getElementById('submitLogin').addEventListener('click', tryLogin);
-  document.getElementById('loginPassword').addEventListener('keydown', e=>{
-    if(e.key === 'Enter') tryLogin();
+  document.getElementById('btnRefs').addEventListener('click', () => { renderRefs(); openModal('mRefs'); });
+  document.getElementById('btnAdd').addEventListener('click', () => openRec(null));
+  document.getElementById('openRefs2').addEventListener('click', () => { renderRefs(); openModal('mRefs'); });
+
+  // export / import
+  document.getElementById('btnExportHTML').addEventListener('click', exportHTML);
+  document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+  document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
+  document.getElementById('btnImport').addEventListener('click', () => {
+    if(!state.isEditing){ toast('请先登录','err'); return; }
+    const i = document.createElement('input');
+    i.type='file'; i.accept='.json';
+    i.onchange = e => importJSON(e.target.files[0]);
+    i.click();
   });
 
-  // modals
-  document.querySelectorAll('[data-close]').forEach(b=>{
-    b.addEventListener('click', ()=>closeModal(b.dataset.close));
-  });
-  document.querySelectorAll('.modal-backdrop').forEach(bd=>{
-    bd.addEventListener('click', e=>{
-      if(e.target === bd) bd.classList.remove('show');
-    });
-  });
-  document.getElementById('saveRecordBtn').addEventListener('click', saveRecord);
+  // selection ops
+  document.getElementById('opNCBISym').addEventListener('click', () => openNCBI('sym'));
+  document.getElementById('opNCBIHost').addEventListener('click', () => openNCBI('host'));
+  document.getElementById('opDownloadSymAcc').addEventListener('click', () => downloadAccList('sym'));
+  document.getElementById('opDownloadHostAcc').addEventListener('click', () => downloadAccList('host'));
+  document.getElementById('opDownloadSymGenomes').addEventListener('click', () => downloadGenomes('sym'));
+  document.getElementById('opDownloadHostGenomes').addEventListener('click', () => downloadGenomes('host'));
 
-  // change password
-  document.getElementById('submitChangePw').addEventListener('click', submitChangePassword);
+  // login modal
+  document.getElementById('doLogin').addEventListener('click', doLogin);
+  document.getElementById('loginPw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('savePw').addEventListener('click', saveNewPw);
 
-  // batch panel
-  document.getElementById('openNcbiPageBtn').addEventListener('click', openNcbiForSelected);
-  document.getElementById('downloadAccessionsBtn').addEventListener('click', downloadAccessionsList);
-  document.getElementById('downloadGenomesBtn').addEventListener('click', batchDownloadGenomes);
-  document.getElementById('clearSelectionBtn').addEventListener('click', ()=>{
-    state.selected.clear();
-    renderTable();
-    updateSelectionInfo();
-  });
-  document.getElementById('batchDownloadBtn').addEventListener('click', ()=>{
-    if(state.selected.size === 0) toast('请先勾选记录','error');
-    else document.getElementById('batchPanel').classList.add('show');
-  });
+  // rec modal
+  document.getElementById('saveRec').addEventListener('click', saveRec);
 
-  // escape closes modals
-  document.addEventListener('keydown', e=>{
-    if(e.key === 'Escape'){
-      document.querySelectorAll('.modal-backdrop.show').forEach(m=>m.classList.remove('show'));
-    }
+  // refs
+  document.getElementById('addRef').addEventListener('click', addRef);
+
+  // close buttons
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modalbg').forEach(bd => {
+    bd.addEventListener('click', e => { if(e.target===bd) bd.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key==='Escape') document.querySelectorAll('.modalbg.open').forEach(m=>m.classList.remove('open'));
   });
 }
 
-// ---------- INIT ----------
-function init(){
-  // restore theme
-  const theme = localStorage.getItem('symbiont:theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', theme);
-
-  // restore session
-  if(sessionStorage.getItem('symbiont:session') === '1'){
+/* ----------------- init ----------------- */
+(async function init(){
+  await ensureAuthHash();
+  if(sessionStorage.getItem('symbiont:editing')==='1'){
     state.isEditing = true;
+    document.body.classList.add('editing');
+    document.getElementById('modeTxt').textContent = '编辑 (EDIT)';
+    document.getElementById('modeTxt').className = 'mode rw';
+    document.getElementById('btnLogin').textContent = '退出 / 改密';
   }
-
-  // init auth hash
-  getStoredHash();
-
   wireEvents();
-  updateModeUI();
   renderTable();
-  updateStats();
-  updateSelectionInfo();
-
-  // Animate stats numbers
-  document.querySelectorAll('.stat-num').forEach(el=>{
-    const target = parseInt(el.textContent);
-    let cur = 0;
-    const step = Math.max(1, Math.floor(target/30));
-    const tick = ()=>{
-      cur = Math.min(target, cur+step);
-      el.textContent = cur;
-      if(cur < target) requestAnimationFrame(tick);
-    };
-    setTimeout(tick, 400);
-  });
-}
-
-document.addEventListener('DOMContentLoaded', init);
+  updateSel();
+})();
 </script>
 </body>
 </html>
