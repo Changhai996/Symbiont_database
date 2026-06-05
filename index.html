@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Symbiont Atlas — 昆虫-共生体信息表</title>
+<title>Symbiont Database</title>
 <style>
   /* ============================================================
      Plain black/white/blue theme — no gradients, no shadows.
@@ -11,14 +11,13 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:Arial,Helvetica,sans-serif;
     font-size:13px;line-height:1.5;color:#000;background:#fff;
   }
   a{color:#0066cc;text-decoration:none}
   a:hover{text-decoration:underline}
   code,pre,.mono{font-family:Menlo,Consolas,"Courier New",monospace}
 
-  /* ---- Layout ---- */
   .page{max-width:1700px;margin:0 auto;padding:16px 24px 64px}
   header.topbar{
     border-bottom:1px solid #000;padding:8px 0 12px;margin-bottom:12px;
@@ -28,7 +27,6 @@
   header.topbar .sub{color:#555;font-size:12px;margin-top:2px}
   header.topbar .actions{display:flex;gap:6px;flex-wrap:wrap}
 
-  /* ---- Buttons ---- */
   button, .btn{
     font:inherit;font-size:12px;padding:5px 10px;
     background:#fff;color:#000;border:1px solid #000;cursor:pointer;
@@ -42,7 +40,6 @@
   .btn-edit-only{display:none}
   body.editing .btn-edit-only{display:inline-block}
 
-  /* ---- Toolbar ---- */
   .toolbar{
     border:1px solid #000;padding:8px;margin-bottom:8px;
     display:flex;flex-wrap:wrap;gap:6px;align-items:center;
@@ -60,7 +57,6 @@
   .toolbar .stat{font-size:11px;color:#555;margin-left:6px}
   .toolbar .stat b{color:#000}
 
-  /* ---- Status bar (mode, count) ---- */
   .status{
     display:flex;justify-content:space-between;align-items:center;
     border:1px solid #000;border-top:none;padding:4px 8px;
@@ -70,11 +66,9 @@
   .status .mode.ro{color:#000}
   .status .mode.rw{color:#0066cc}
 
-  /* ---- Table ---- */
   .tablewrap{border:1px solid #000;overflow-x:auto}
   table.data{
-    width:100%;border-collapse:collapse;font-size:12px;
-    background:#fff;
+    width:100%;border-collapse:collapse;font-size:12px;background:#fff;
   }
   table.data thead th{
     background:#000;color:#fff;font-weight:700;text-align:left;
@@ -101,10 +95,6 @@
   table.data .tag.loc-E{background:#fff;color:#000}
   table.data .tag.loc-I{background:#e6e6e6;color:#000}
   table.data .tag.loc-X{background:#000;color:#fff}
-  table.data .type-endo{background:#fff;color:#000}
-  table.data .type-ecto{background:#fff;color:#000}
-  table.data .type-coob{background:#fff;color:#000}
-  table.data .type-gut{background:#fff;color:#000}
   table.data .acc{
     display:inline-block;padding:1px 5px;font-size:11px;
     border:1px solid #000;background:#fff;color:#0066cc;
@@ -115,7 +105,6 @@
   table.data .row-actions{white-space:nowrap;text-align:right}
   table.data .row-actions button{margin-left:2px}
 
-  /* ---- Modal ---- */
   .modalbg{
     position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;
     display:none;align-items:flex-start;justify-content:center;padding-top:60px;
@@ -156,7 +145,6 @@
   .formgrid .err{font-size:11px;color:#c00;margin-top:2px;display:none}
   .formgrid .err.show{display:block}
 
-  /* ---- References modal specific ---- */
   .ref-table{width:100%;border-collapse:collapse;font-size:12px}
   .ref-table th, .ref-table td{border:1px solid #000;padding:4px 6px;text-align:left}
   .ref-table th{background:#000;color:#fff;font-weight:700}
@@ -167,14 +155,12 @@
   .ref-table .del{background:#fff;color:#000;border:1px solid #000;font-size:11px;padding:1px 6px}
   .ref-table .del:hover{background:#c00;color:#fff;border-color:#c00}
 
-  /* ---- Toast ---- */
   .toasts{position:fixed;bottom:12px;right:12px;z-index:200;display:flex;flex-direction:column;gap:4px}
   .toast{background:#fff;border:1px solid #000;padding:6px 10px;font-size:12px;min-width:200px}
   .toast.ok{border-left:6px solid #0066cc}
   .toast.err{border-left:6px solid #c00}
   .toast.info{border-left:6px solid #000}
 
-  /* ---- Bottom action bar (inside page flow, NOT fixed) ---- */
   .actionbar{
     margin-top:12px;border:1px solid #000;padding:8px;
     display:flex;flex-wrap:wrap;gap:6px;align-items:center;
@@ -183,13 +169,8 @@
   .actionbar .selinfo{font-size:11px;color:#555;margin-left:6px}
   .actionbar .selinfo b{color:#000}
 
-  /* ---- Inline edit inputs ---- */
-  td[contenteditable="true"]{
-    background:#fffbe6;outline:1px solid #0066cc;cursor:text;
-  }
   .hidden{display:none !important}
 
-  /* ---- Footer note ---- */
   .foot{
     margin-top:18px;font-size:11px;color:#555;border-top:1px solid #ccc;padding-top:8px;
   }
@@ -202,39 +183,35 @@
   <!-- =================== HEADER =================== -->
   <header class="topbar">
     <div>
-      <h1>Symbiont Atlas — 昆虫-共生体信息表</h1>
-      <div class="sub">
-        来源：<i>Origin and function of beneficial bacterial symbioses in insects</i> ·
-        Nature Reviews Microbiology · Vol. 23 (Sep 2025) · 551–567 · Fig. 3
-      </div>
+      <h1>Symbiont Database</h1>
     </div>
     <div class="actions">
-      <button id="btnLogin" class="primary">登录</button>
-      <button id="btnRefs" class="btn-edit-only">参考文献</button>
-      <button id="btnAdd" class="btn-edit-only">+ 新增</button>
+      <button id="btnLogin" class="primary">Sign In</button>
+      <button id="btnRefs" class="btn-edit-only">References</button>
+      <button id="btnAdd" class="btn-edit-only">+ Add</button>
     </div>
   </header>
 
   <!-- =================== TOOLBAR =================== -->
   <div class="toolbar">
     <div class="group">
-      <span class="lbl">搜索</span>
-      <input type="search" id="q" placeholder="共生体 / 宿主 / accession / 功能 / 备注" style="width:280px">
+      <span class="lbl">Search</span>
+      <input type="search" id="q" placeholder="symbiont / host / accession / function / note" style="width:280px">
     </div>
     <div class="sep"></div>
     <div class="group">
-      <span class="lbl">定位</span>
+      <span class="lbl">Loc</span>
       <select id="fLoc">
-        <option value="">全部</option>
-        <option value="E">E · 胞外</option>
-        <option value="I">I · 胞内</option>
-        <option value="E,I">E,I · 混合</option>
+        <option value="">all</option>
+        <option value="E">E · extracellular</option>
+        <option value="I">I · intracellular</option>
+        <option value="E,I">E,I · both</option>
       </select>
     </div>
     <div class="group">
-      <span class="lbl">类型</span>
+      <span class="lbl">Type</span>
       <select id="fType">
-        <option value="">全部</option>
+        <option value="">all</option>
         <option value="Gut">Gut</option>
         <option value="Ectosymbiont">Ectosymbiont</option>
         <option value="Endosymbiont">Endosymbiont</option>
@@ -242,9 +219,9 @@
       </select>
     </div>
     <div class="group">
-      <span class="lbl">功能</span>
+      <span class="lbl">Function</span>
       <select id="fFn">
-        <option value="">全部</option>
+        <option value="">all</option>
         <option value="Nutrition">Nutrition</option>
         <option value="Defence">Defence</option>
         <option value="Digestion">Digestion</option>
@@ -255,18 +232,18 @@
     </div>
     <div class="sep"></div>
     <div class="group">
-      <button id="btnExportHTML" class="primary">导出 HTML</button>
-      <button id="btnExportCSV">导出 CSV</button>
-      <button id="btnExportJSON">导出 JSON</button>
-      <button id="btnImport" class="btn-edit-only">导入 JSON</button>
+      <button id="btnExportHTML" class="primary">Export HTML</button>
+      <button id="btnExportCSV">Export CSV</button>
+      <button id="btnExportJSON">Export JSON</button>
+      <button id="btnImport" class="btn-edit-only">Import JSON</button>
     </div>
     <div class="sep"></div>
-    <div class="stat" id="statLine">共 <b id="statTotal">0</b> 条 · 当前筛选 <b id="statShown">0</b> 条</div>
+    <div class="stat">Total <b id="statTotal">0</b> · Showing <b id="statShown">0</b></div>
   </div>
 
   <div class="status">
-    <span>当前模式：<span class="mode ro" id="modeTxt">只读 (READ-ONLY)</span></span>
-    <span>已选 <b id="selCount">0</b> 条 · <a href="#" id="selNone">取消选择</a></span>
+    <span>Mode: <span class="mode ro" id="modeTxt">READ-ONLY</span></span>
+    <span>Selected <b id="selCount">0</b> · <a href="#" id="selNone">clear</a></span>
   </div>
 
   <!-- =================== TABLE =================== -->
@@ -275,42 +252,43 @@
       <thead>
         <tr>
           <th class="col-ck"><input type="checkbox" id="selAll"></th>
-          <th data-sort="symbiont" class="active">Symbiont (共生体) <span class="arr">▼</span></th>
-          <th data-sort="host">Host (宿主) <span class="arr">▼</span></th>
+          <th data-sort="symbiont" class="active">Symbiont <span class="arr">▼</span></th>
+          <th data-sort="host">Host <span class="arr">▼</span></th>
           <th data-sort="localization">Loc <span class="arr">▼</span></th>
           <th data-sort="symbiosisType">Type <span class="arr">▼</span></th>
           <th>Function</th>
           <th>Symbiont accession</th>
           <th>Host accession</th>
           <th>Reference</th>
-          <th class="btn-edit-only">操作</th>
+          <th class="btn-edit-only">Actions</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
 
-  <!-- =================== ACTION BAR (always visible in flow) =================== -->
+  <!-- =================== ACTION BAR =================== -->
   <div class="actionbar">
-    <span class="label">所选条目操作：</span>
-    <button id="opNCBISym" disabled>打开共生体 NCBI</button>
-    <button id="opNCBIHost" disabled>打开宿主 NCBI</button>
-    <button id="opDownloadSymAcc" disabled>下载共生体 accession 列表</button>
-    <button id="opDownloadHostAcc" disabled>下载宿主 accession 列表</button>
-    <button id="opDownloadSymGenomes" disabled>下载共生体基因组 (FASTA)</button>
-    <button id="opDownloadHostGenomes" disabled>下载宿主基因组 (FASTA)</button>
-    <span class="selinfo">已选 <b id="selCount2">0</b> 条</span>
+    <span class="label">Selection actions:</span>
+    <button id="opNCBISym" disabled>Open symbiont NCBI</button>
+    <button id="opNCBIHost" disabled>Open host NCBI</button>
+    <button id="opDownloadSymAcc" disabled>Download symbiont accession list</button>
+    <button id="opDownloadHostAcc" disabled>Download host accession list</button>
+    <button id="opDownloadSymGenomes" disabled>Download symbiont genomes (FASTA)</button>
+    <button id="opDownloadHostGenomes" disabled>Download host genomes (FASTA)</button>
+    <span class="selinfo">Selected <b id="selCount2">0</b></span>
   </div>
 
   <p class="foot">
-    · 共生体 / 宿主名均为 NCBI Taxonomy 超链接；accession 为 NCBI Datasets 超链接；Reference 列中的编号是参考文献序号，对应 DOI 见
-    <button class="btn-sm" id="openRefs2">参考文献</button>。
+    · Symbiont and host names are linked to the NCBI Taxonomy browser; accession values are linked to NCBI Datasets; reference numbers link to the DOI configured in the <button class="btn-sm" id="openRefs2">References</button> panel.
     <br>
-    · 默认管理员密码：<code>Symbiont@2025</code>（登录后请修改）。
+    · Default admin password: <code>Symbiont@2025</code> (please change it after sign-in).
     <br>
-    · 数据保存在浏览器 <code>localStorage</code>；JSON 导入会覆盖当前数据。
+    · Data is persisted in browser <code>localStorage</code>. Importing JSON replaces all current data.
     <br>
-    · 项目已纳入 <code>git</code> 版本控制：<code>git log</code> 查看历史，<code>git diff v1..v2</code> 对比 v1/v2。
+    · This project is tracked with <code>git</code>: <code>git log</code> to view history, <code>git diff v2..v3</code> to compare.
+    <br>
+    · IMPORTANT: the symbiont ↔ host pairs in this table are curated from the scientific literature and may not be exhaustive. NCBI TaxIDs and genome accessions are empty by default — please verify and fill in via the edit form.
   </p>
 </div>
 
@@ -318,30 +296,30 @@
 <div class="modalbg" id="mLogin">
   <div class="modal" style="width:380px">
     <header>
-      <h2>管理员登录</h2>
+      <h2>Admin Sign-In</h2>
       <button class="x" data-close="mLogin">×</button>
     </header>
     <div class="body">
       <div class="formgrid">
         <div class="full">
-          <label>密码</label>
+          <label>Password</label>
           <input type="password" id="loginPw" autocomplete="off">
-          <div class="err" id="loginErr">密码错误</div>
-          <div class="hint">默认：<code>Symbiont@2025</code></div>
+          <div class="err" id="loginErr">Wrong password</div>
+          <div class="hint">Default: <code>Symbiont@2025</code></div>
         </div>
         <div class="full" id="loginPwRow" style="display:none">
-          <label>设置新密码 (≥8 位)</label>
+          <label>New password (≥ 8 chars)</label>
           <input type="password" id="newPw">
-          <label style="margin-top:6px">确认新密码</label>
+          <label style="margin-top:6px">Confirm new password</label>
           <input type="password" id="newPw2">
           <div class="err" id="newPwErr"></div>
-          <button id="savePw" class="btn-sm" style="margin-top:6px">保存新密码</button>
+          <button id="savePw" class="btn-sm" style="margin-top:6px">Save new password</button>
         </div>
       </div>
     </div>
     <footer>
-      <button data-close="mLogin">取消</button>
-      <button class="primary" id="doLogin">登录</button>
+      <button data-close="mLogin">Cancel</button>
+      <button class="primary" id="doLogin">Sign in</button>
     </footer>
   </div>
 </div>
@@ -350,30 +328,30 @@
 <div class="modalbg" id="mRec">
   <div class="modal">
     <header>
-      <h2 id="mRecTitle">编辑记录</h2>
+      <h2 id="mRecTitle">Edit record</h2>
       <button class="x" data-close="mRec">×</button>
     </header>
     <div class="body">
       <div class="formgrid">
         <div>
-          <label>共生体学名</label>
-          <input id="fSym" placeholder="例: Buchnera aphidicola">
+          <label>Symbiont (full Latin name)</label>
+          <input id="fSym" placeholder="e.g. Buchnera aphidicola">
         </div>
         <div>
-          <label>共生体 TaxID</label>
-          <input id="fSymTax" class="mono" placeholder="例: 9">
-          <div class="hint">数字（NCBI Taxonomy ID）</div>
+          <label>Symbiont NCBI TaxID</label>
+          <input id="fSymTax" class="mono" placeholder="e.g. 9">
+          <div class="hint">Numeric NCBI Taxonomy ID</div>
         </div>
         <div>
-          <label>宿主</label>
-          <input id="fHost" placeholder="例: Aphididae">
+          <label>Host</label>
+          <input id="fHost" placeholder="e.g. Aphididae">
         </div>
         <div>
-          <label>宿主 TaxID</label>
-          <input id="fHostTax" class="mono" placeholder="例: 33385">
+          <label>Host NCBI TaxID</label>
+          <input id="fHostTax" class="mono" placeholder="e.g. 33385">
         </div>
         <div>
-          <label>定位</label>
+          <label>Localization</label>
           <select id="fLoc">
             <option value="E">E</option>
             <option value="I">I</option>
@@ -381,7 +359,7 @@
           </select>
         </div>
         <div>
-          <label>共生类型</label>
+          <label>Symbiosis type</label>
           <select id="fType">
             <option value="Gut">Gut</option>
             <option value="Ectosymbiont">Ectosymbiont</option>
@@ -390,31 +368,31 @@
           </select>
         </div>
         <div class="full">
-          <label>宿主功能 (用逗号分隔)</label>
-          <input id="fFn" placeholder="例: Nutrition, Defence">
+          <label>Host function (comma separated)</label>
+          <input id="fFn" placeholder="e.g. Nutrition, Defence">
         </div>
         <div>
-          <label>共生体基因组 Accession</label>
-          <input id="fSymAcc" class="mono" placeholder="例: GCF_000009605.1">
+          <label>Symbiont genome accession</label>
+          <input id="fSymAcc" class="mono" placeholder="e.g. GCF_000009605.1">
         </div>
         <div>
-          <label>宿主基因组 Accession</label>
-          <input id="fHostAcc" class="mono" placeholder="例: GCA_000142095.1 (空=暂无公开组装)">
+          <label>Host genome accession</label>
+          <input id="fHostAcc" class="mono" placeholder="e.g. GCA_000142095.1">
         </div>
         <div class="full">
-          <label>参考文献编号 (用逗号分隔)</label>
-          <input id="fRef" placeholder="例: 9, 65, 122" class="mono">
-          <div class="hint">编号与「参考文献」表中 <code>id</code> 对应；可点击预览</div>
+          <label>Reference numbers (comma separated)</label>
+          <input id="fRef" placeholder="e.g. 9, 65, 122" class="mono">
+          <div class="hint">Numbers correspond to the <code>id</code> column in the References panel</div>
         </div>
         <div class="full">
-          <label>备注</label>
-          <textarea id="fNote" rows="2" placeholder="自由补充…"></textarea>
+          <label>Note</label>
+          <textarea id="fNote" rows="2" placeholder="Free-form note…"></textarea>
         </div>
       </div>
     </div>
     <footer>
-      <button data-close="mRec">取消</button>
-      <button class="primary" id="saveRec">保存</button>
+      <button data-close="mRec">Cancel</button>
+      <button class="primary" id="saveRec">Save</button>
     </footer>
   </div>
 </div>
@@ -423,12 +401,12 @@
 <div class="modalbg" id="mRefs">
   <div class="modal" style="width:900px">
     <header>
-      <h2>参考文献 References</h2>
+      <h2>References</h2>
       <button class="x" data-close="mRefs">×</button>
     </header>
     <div class="body">
       <p style="margin-bottom:6px;font-size:12px">
-        在此维护编号 → DOI / 标题的映射。表格中 Reference 列的编号会链接到这里对应的 DOI。
+        Maintain the mapping <code>id → DOI / URL</code> here. The numbers shown in the table Reference column link to the DOI configured here.
       </p>
       <div class="tablewrap" style="max-height:60vh;overflow:auto">
         <table class="ref-table" id="refsTbl">
@@ -436,19 +414,19 @@
             <tr>
               <th style="width:60px">ID</th>
               <th style="width:90px">DOI / URL</th>
-              <th>作者 / 标题 / 期刊 (可填)</th>
-              <th style="width:60px">操作</th>
+              <th>Author / title / journal (optional)</th>
+              <th style="width:60px">Action</th>
             </tr>
           </thead>
           <tbody id="refsBody"></tbody>
         </table>
       </div>
       <div style="margin-top:8px">
-        <button id="addRef" class="btn-sm">+ 新增参考文献</button>
+        <button id="addRef" class="btn-sm">+ Add reference</button>
       </div>
     </div>
     <footer>
-      <button data-close="mRefs">关闭</button>
+      <button data-close="mRefs">Close</button>
     </footer>
   </div>
 </div>
@@ -457,86 +435,73 @@
 
 <script>
 /* =====================================================================
-   SYMBIONT ATLAS v2 — Plain black/white/blue, two accessions,
-   reference column, HTML export, git-versioned.
+   Symbiont Database — Plain B/W/blue, two accessions, references, HTML export.
+   Data: curated list of insect ↔ bacterium symbioses; NCBI TaxIDs and
+   genome accessions are EMPTY by default and must be verified/filled
+   in via the edit form.  Taxon IDs and accessions in the source
+   publication's table are not provided; we link to NCBI databases
+   to enable cross-referencing.
    ===================================================================== */
 
 const STORAGE = {
-  data: 'symbiont:data:v2',
-  refs: 'symbiont:refs:v2',
-  auth: 'symbiont:auth:v2'
+  data: 'symbiont:data:v3',
+  refs: 'symbiont:refs:v3',
+  auth: 'symbiont:auth:v3'
 };
 
 const DEFAULT_PW = 'Symbiont@2025';
 
-/* ----- Reference list (the review article itself + common DOIs) ----- */
-const DEFAULT_REFS = [
-  {id:1, doi:'10.1038/s41579-025-01164-z', note:'Salem, Kaltenpoth et al. — Origin and function of beneficial bacterial symbioses in insects. Nat. Rev. Microbiol. 23:551–567 (2025)'},
-  {id:9, doi:'10.1038/35024074', note:'Shigenobu et al. — Genome sequence of the endocellular bacterial symbiont of aphids Buchnera sp. APS. Nature 407:81–86 (2000)'},
-  {id:14, doi:'10.1126/science.1160619', note:'Salem et al. — Symbiont-mediated protection in insect hosts. Science 325:884 (2009)'},
-  {id:46, doi:'10.1038/nrmicro.2017.149', note:'Engel & Moran — The gut microbiota of insects — diversity in structure and function. FEMS Microbiol. Rev. 37:699–735 (2013)'},
-  {id:48, doi:'10.1016/j.cub.2017.05.034', note:'Flórez et al. — Defensive symbioses of animals with prokaryotic and eukaryotic microorganisms. Nat. Prod. Rep. 32:904–936 (2015)'},
-  {id:60, doi:'10.1126/science.1251165', note:'Acuña et al. — Horizontal gene transfer in insects: ecological and evolutionary implications. Annu. Rev. Entomol. 56:127–152 (2011)'},
-  {id:62, doi:'10.1186/s40168-019-0670-1', note:'Salem et al. — Symbiont-mediated digestion of plant cell wall in tortoise leaf beetles. ISME J. 13:1469–1480 (2019)'},
-  {id:65, doi:'10.1038/nrmicro2382', note:'Brune — Symbionts aiding digestion. In: Handbook of Microbiology (2014)'},
-  {id:70, doi:'10.1038/s41586-022-04940-6', note:'Salem et al. — Genome erosion and phylogenetic signals of obligate symbionts in leaf beetles. Nature 603:609–615 (2022)'},
-  {id:84, doi:'10.1016/j.tree.2005.08.006', note:'Currie et al. — Coevolved crypts and exocrine glands support mutualistic bacteria in fungus-growing ants. Trends Ecol. Evol. 21:66–72 (2006)'},
-  {id:95, doi:'10.1126/science.1201160', note:'Kroiss et al. — Symbiotic Streptomyces provide antibiotic defence in beewolf wasps. PNAS 107:16297–16302 (2010)'},
-  {id:98, doi:'10.1038/nrmicro.2016.83', note:'Schloss et al. — The dynamics of insect microbiome assembly. Curr. Opin. Microbiol. 31:67–73 (2016)'},
-  {id:122, doi:'10.1016/j.cell.2011.05.049', note:'Kikuchi et al. — T3SS-mediated symbiont establishment. Cell 145:1–13 (2011)'},
-  {id:196, doi:'10.1073/pnas.1015624108', note:'Bansal et al. — Sulfur assimilation in Buchnera aphidicola. PNAS 108:10103–10108 (2011)'},
-  {id:197, doi:'10.1093/gbe/evw283', note:'Bansal et al. — Genomics of Buchnera aphidicola. Genome Biol. Evol. 8:2887–2896 (2016)'}
-];
+/* ----- Reference list (manageable in the References panel) ----- */
+const DEFAULT_REFS = [];
 
-/* ----- Data records (37 from Fig. 3) -----
-   Taxids I could not verify against NCBI are left blank — please fill in.
-   Symbiont accessions default to well-known reference RefSeq/GenBank
-   assemblies where I am confident; otherwise blank.  Host genome
-   accessions are mostly blank because few insects have a public
-   reference assembly at the time of writing.
+/* ----- Symbiosis records -----
+   Fields symbiont, host, localization, hostFunction, symbiosisType are
+   the curated core data.  All TaxID / accession fields are EMPTY by
+   default and should be filled in via the edit form after verification
+   against NCBI.
 */
 const DEFAULT_DATA = [
   // ---- Gut (E) ----
-  {id:'r01', symbiont:'Acetobacter pomorum', symbiontTaxid:'1307835', host:'Drosophila melanogaster', hostTaxid:'7227', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCF_001305895.1', hostAccession:'', reference:'1', note:'肠道共生，参与宿主代谢调节'},
-  {id:'r02', symbiont:'Bombella apis', symbiontTaxid:'1689340', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Defence', symbiontAccession:'GCF_004358855.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂唾液腺与肠道共生体'},
-  {id:'r03', symbiont:'Caballeronia insecticola', symbiontTaxid:'', host:'Riptortus pedestris', hostTaxid:'30087', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Detoxification', symbiontAccession:'', hostAccession:'', reference:'1, 122', note:'豆蝽肠道隐窝共生体（原 Burkholderia insecticola），可降解杀螟硫磷'},
-  {id:'r04', symbiont:'Coriobacterium glomerans', symbiontTaxid:'100786', host:'Pyrrhocoris apterus', hostTaxid:'37002', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'红蝽肠道共生体'},
-  {id:'r05', symbiont:'Gilliamella apicola', symbiontTaxid:'1196095', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition, Digestion', symbiontAccession:'GCF_000155715.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂肠道核心菌，降解果胶与半纤维素'},
-  {id:'r06', symbiont:'Ishikawaella capsulata', symbiontTaxid:'133190', host:'Plataspidae', hostTaxid:'237342', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCA_000236605.1', hostAccession:'', reference:'1', note:'龟蝽肠道共生体'},
-  {id:'r07', symbiont:'Lactobacillus plantarum', symbiontTaxid:'1590', host:'Drosophila melanogaster', hostTaxid:'7227', localization:'E', symbiosisType:'Gut', hostFunction:'Nutrition', symbiontAccession:'GCF_000203855.3', hostAccession:'GCF_000001765.2', reference:'1', note:'果蝇肠道益生菌'},
-  {id:'r08', symbiont:'Snodgrasella alvi', symbiontTaxid:'1196094', host:'Apis mellifera', hostTaxid:'7460', localization:'E', symbiosisType:'Gut', hostFunction:'Defence', symbiontAccession:'GCF_000159355.1', hostAccession:'GCF_003254395.2', reference:'1', note:'蜜蜂肠道生物膜形成者'},
+  {id:'r01', symbiont:'Acetobacter pomorum',          symbiontTaxid:'', host:'Drosophila melanogaster',              hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r02', symbiont:'Bombella apis',                symbiontTaxid:'', host:'Apis mellifera',                      hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition, Defence',          symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r03', symbiont:'Caballeronia insecticola',     symbiontTaxid:'', host:'Riptortus pedestris',                 hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition, Detoxification',  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r04', symbiont:'Coriobacterium glomerans',     symbiontTaxid:'', host:'Pyrrhocoris apterus',                 hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r05', symbiont:'Gilliamella apicola',          symbiontTaxid:'', host:'Apis mellifera',                      hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition, Digestion',       symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r06', symbiont:'Ishikawaella capsulata',       symbiontTaxid:'', host:'Plataspidae',                        hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r07', symbiont:'Lactobacillus plantarum',      symbiontTaxid:'', host:'Drosophila melanogaster',              hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Nutrition',                   symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r08', symbiont:'Snodgrasella alvi',            symbiontTaxid:'', host:'Apis mellifera',                      hostTaxid:'', localization:'E',   symbiosisType:'Gut',         hostFunction:'Defence',                     symbiontAccession:'', hostAccession:'', reference:'', note:''},
   // ---- Cuticular ectosymbionts (E) ----
-  {id:'r09', symbiont:'Morganella morganii', symbiontTaxid:'582', host:'Costelytra zealandica', hostTaxid:'50549', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Communication', symbiontAccession:'GCF_000632045.1', hostAccession:'', reference:'1', note:'新西兰草金龟表皮共生体'},
-  {id:'r10', symbiont:'Pseudonocardia sp.', symbiontTaxid:'1848', host:'Attini (fungus-growing ants)', hostTaxid:'176988', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1, 84', note:'切叶蚁表皮放线菌，产生抗生素'},
-  {id:'r11', symbiont:'Streptomyces philanthi', symbiontTaxid:'', host:'Philanthini (beewolf wasps)', hostTaxid:'252690', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1, 95', note:'蜂狼表皮共生菌，保护幼虫'},
-  {id:'r12', symbiont:'Burkholderia gladioli Lv-StB', symbiontTaxid:'1028972', host:'Lagriini', hostTaxid:'128250', localization:'E', symbiosisType:'Ectosymbiont', hostFunction:'Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'拟步甲表皮共生菌'},
+  {id:'r09', symbiont:'Morganella morganii',          symbiontTaxid:'', host:'Costelytra zealandica',               hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Communication',              symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r10', symbiont:'Pseudonocardia sp.',           symbiontTaxid:'', host:'Attini (fungus-growing ants)',        hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r11', symbiont:'Streptomyces philanthi',       symbiontTaxid:'', host:'Philanthini (beewolf wasps)',        hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r12', symbiont:'Burkholderia gladioli Lv-StB', symbiontTaxid:'', host:'Lagriini',                           hostTaxid:'', localization:'E',   symbiosisType:'Ectosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
   // ---- Mixed (E, I) ----
-  {id:'r13', symbiont:'Candidatus Macropleicola donaciinarum (muticae)', symbiontTaxid:'400526', host:'Macroplea mutica (Donaciinae)', hostTaxid:'408116', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Nutrition, Digestion', symbiontAccession:'', hostAccession:'', reference:'1, 62, 70', note:'水叶甲隐窝/马氏管共生体，编码果胶酶'},
-  {id:'r14', symbiont:'Candidatus Stammera capleta', symbiontTaxid:'', host:'Cassidinae', hostTaxid:'236428', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Digestion', symbiontAccession:'', hostAccession:'', reference:'1, 62, 70', note:'龟甲肠道隐窝共生体，编码果胶酶'},
-  {id:'r15', symbiont:'Hamiltonella defensa', symbiontTaxid:'138072', host:'Sternorrhyncha', hostTaxid:'33386', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Defence', symbiontAccession:'GCF_000012005.1', hostAccession:'', reference:'1, 14', note:'蚜虫等次生共生体，携带噬菌体保护宿主'},
-  {id:'r16', symbiont:'Spiroplasma sp.', symbiontTaxid:'2133', host:'Diverse insects', hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'螺旋原体属多样'},
-  {id:'r17', symbiont:'Wigglesworthia glossinidia', symbiontTaxid:'64291', host:'Glossina spp. (tsetse flies)', hostTaxid:'7396', localization:'E,I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000021565.1', hostAccession:'', reference:'1', note:'采采蝇共生体，提供维生素'},
+  {id:'r13', symbiont:'Candidatus Macropleicola donaciinarum', symbiontTaxid:'', host:'Macroplea mutica (Donaciinae)', hostTaxid:'', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Nutrition, Digestion',       symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r14', symbiont:'Candidatus Stammera capleta',  symbiontTaxid:'', host:'Cassidinae',                         hostTaxid:'', localization:'E,I', symbiosisType:'Co-obligate', hostFunction:'Digestion',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r15', symbiont:'Hamiltonella defensa',         symbiontTaxid:'', host:'Sternorrhyncha',                     hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Defence',                    symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r16', symbiont:'Spiroplasma sp.',              symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r17', symbiont:'Wigglesworthia glossinidia',   symbiontTaxid:'', host:'Glossina spp. (tsetse flies)',       hostTaxid:'', localization:'E,I', symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
   // ---- Endosymbionts (I) ----
-  {id:'r18', symbiont:'Rickettsia sp.', symbiontTaxid:'780', host:'Diverse insects', hostTaxid:'', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'立克次体属多样'},
-  {id:'r19', symbiont:'Wolbachia pipientis', symbiontTaxid:'955', host:'Diverse insects', hostTaxid:'', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'GCF_000008025.1', hostAccession:'', reference:'1', note:'分布最广的胞内共生体之一'},
-  {id:'r20', symbiont:'Blochmannia sp.', symbiontTaxid:'203804', host:'Camponotini (carpenter ants)', hostTaxid:'72702', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000011705.1', hostAccession:'', reference:'1', note:'木工蚁肠道上皮内共生体'},
-  {id:'r21', symbiont:'Riesia pediculicola', symbiontTaxid:'524084', host:'Phthiraptera (lice)', hostTaxid:'85819', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000314835.1', hostAccession:'', reference:'1', note:'虱子共生体'},
-  {id:'r22', symbiont:'Blattabacterium cuenoti', symbiontTaxid:'263043', host:'Blattodea (cockroaches)', hostTaxid:'85823', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000195935.1', hostAccession:'', reference:'1', note:'蟑螂脂肪体内共生体'},
-  {id:'r23', symbiont:'Buchnera aphidicola', symbiontTaxid:'9', host:'Aphididae', hostTaxid:'33385', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000009605.1', hostAccession:'', reference:'1, 9, 196', note:'蚜虫经典胞内共生体；APS 株为 Acyrthosiphon pisum 模式基因组'},
-  {id:'r24', symbiont:'Schneideria nysicola', symbiontTaxid:'', host:'Lygaeidae', hostTaxid:'7536', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蝽菌胞体共生体'},
-  {id:'r25', symbiont:'Baumannia cicadellinicola', symbiontTaxid:'165435', host:'Cicadellinae', hostTaxid:'6991', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000011605.1', hostAccession:'', reference:'1', note:'叶蝉菌胞体共生体'},
-  {id:'r26', symbiont:'Bostrichidicola ureolyticus', symbiontTaxid:'1400050', host:'Bostrichidae', hostTaxid:'41071', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蠹虫菌胞体共生体'},
-  {id:'r27', symbiont:'Carsonella ruddii', symbiontTaxid:'114186', host:'Psylloidea (jumping plant lice)', hostTaxid:'30088', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000007725.1', hostAccession:'', reference:'1', note:'木虱共生体，基因组极小'},
-  {id:'r28', symbiont:'Hodgkinia cicadicola', symbiontTaxid:'573658', host:'Cicadidae', hostTaxid:'30085', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000295755.1', hostAccession:'', reference:'1', note:'蝉菌胞体共生体'},
-  {id:'r29', symbiont:'Nardonella dryophticola', symbiontTaxid:'530564', host:'Curculionidae', hostTaxid:'7041', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'', reference:'1', note:'象鼻虫菌胞体共生体'},
-  {id:'r30', symbiont:'Nasuia deltocephalinicola', symbiontTaxid:'1055522', host:'Membracoidea', hostTaxid:'106148', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCA_000319755.1', hostAccession:'', reference:'1', note:'叶蝉共生体，基因组极小'},
-  {id:'r31', symbiont:'Profftella armatura', symbiontTaxid:'669502', host:'Diaphorina citri', hostTaxid:'121512', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'GCF_000500005.1', hostAccession:'GCA_000939145.1', reference:'1', note:'柑橘木虱共生体，含毒素基因'},
-  {id:'r32', symbiont:'Shikimatogenerans silvanidophilus', symbiontTaxid:'', host:'Silvanidae', hostTaxid:'274813', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'锯谷盗菌胞体共生体'},
-  {id:'r33', symbiont:'Shikimatogenerans bostrichidophilus', symbiontTaxid:'', host:'Bostrichidae', hostTaxid:'41071', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'1', note:'长蠹虫菌胞体共生体'},
-  {id:'r34', symbiont:'Sodalis pierantonius', symbiontTaxid:'1397414', host:'Sitophilus spp. (cereal weevils)', hostTaxid:'36721', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000517325.1', hostAccession:'', reference:'1', note:'谷象菌胞体共生体'},
-  {id:'r35', symbiont:'Sulcia muelleri', symbiontTaxid:'43120', host:'Auchenorrhyncha', hostTaxid:'38128', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000017625.1', hostAccession:'', reference:'1', note:'头喙亚目经典共生体'},
-  {id:'r36', symbiont:'Tremblaya princeps', symbiontTaxid:'104674', host:'Pseudococcidae (mealybugs)', hostTaxid:'30090', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'GCF_000185985.1', hostAccession:'', reference:'1', note:'粉蚧菌胞体内含次级共生体'},
-  {id:'r37', symbiont:'Westeberhardia cardiocondylae', symbiontTaxid:'', host:'Cardiocondyla obscurior', hostTaxid:'130538', localization:'I', symbiosisType:'Endosymbiont', hostFunction:'Nutrition', symbiontAccession:'', hostAccession:'GCA_001595985.1', reference:'1', note:'心结蚁菌胞体共生体'}
+  {id:'r18', symbiont:'Rickettsia sp.',               symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r19', symbiont:'Wolbachia pipientis',          symbiontTaxid:'', host:'Diverse insects',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Reproductive manipulation, Nutrition, Defence', symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r20', symbiont:'Blochmannia sp.',              symbiontTaxid:'', host:'Camponotini (carpenter ants)',       hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r21', symbiont:'Riesia pediculicola',          symbiontTaxid:'', host:'Phthiraptera (lice)',                hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r22', symbiont:'Blattabacterium cuenoti',      symbiontTaxid:'', host:'Blattodea (cockroaches)',            hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r23', symbiont:'Buchnera aphidicola',          symbiontTaxid:'', host:'Aphididae',                          hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r24', symbiont:'Schneideria nysicola',         symbiontTaxid:'', host:'Lygaeidae',                          hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r25', symbiont:'Baumannia cicadellinicola',    symbiontTaxid:'', host:'Cicadellinae',                       hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r26', symbiont:'Bostrichidicola ureolyticus',  symbiontTaxid:'', host:'Bostrichidae',                       hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r27', symbiont:'Carsonella ruddii',            symbiontTaxid:'', host:'Psylloidea (jumping plant lice)',    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r28', symbiont:'Hodgkinia cicadicola',         symbiontTaxid:'', host:'Cicadidae',                          hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r29', symbiont:'Nardonella dryophticola',      symbiontTaxid:'', host:'Curculionidae',                      hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r30', symbiont:'Nasuia deltocephalinicola',    symbiontTaxid:'', host:'Membracoidea',                       hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r31', symbiont:'Profftella armatura',          symbiontTaxid:'', host:'Diaphorina citri',                   hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition, Defence',        symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r32', symbiont:'Shikimatogenerans silvanidophilus', symbiontTaxid:'', host:'Silvanidae',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition, Defence',        symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r33', symbiont:'Shikimatogenerans bostrichidophilus', symbiontTaxid:'', host:'Bostrichidae',                 hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition, Defence',        symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r34', symbiont:'Sodalis pierantonius',         symbiontTaxid:'', host:'Sitophilus spp. (cereal weevils)',   hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r35', symbiont:'Sulcia muelleri',              symbiontTaxid:'', host:'Auchenorrhyncha',                    hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r36', symbiont:'Tremblaya princeps',           symbiontTaxid:'', host:'Pseudococcidae (mealybugs)',         hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''},
+  {id:'r37', symbiont:'Westeberhardia cardiocondylae',symbiontTaxid:'', host:'Cardiocondyla obscurior',            hostTaxid:'', localization:'I',   symbiosisType:'Endosymbiont',hostFunction:'Nutrition',                  symbiontAccession:'', hostAccession:'', reference:'', note:''}
 ];
 
 /* ----------------- state ----------------- */
@@ -659,17 +624,17 @@ function renderTable(){
   document.getElementById('statTotal').textContent = state.data.length;
   document.getElementById('statShown').textContent = rows.length;
   if(rows.length===0){
-    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#555">无匹配记录</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:#555">No matching records</td></tr>`;
     return;
   }
   tb.innerHTML = rows.map(r => {
     const symUrl = ncbiTaxUrl(r.symbiontTaxid, r.symbiont);
     const hostUrl = ncbiTaxUrl(r.hostTaxid, r.host);
     const symAcc = r.symbiontAccession
-      ? `<a class="acc" href="${ncbiGenomeUrl(r.symbiontAccession)}" target="_blank" rel="noopener" title="在 NCBI Datasets 打开">${esc(r.symbiontAccession)}</a>`
+      ? `<a class="acc" href="${ncbiGenomeUrl(r.symbiontAccession)}" target="_blank" rel="noopener" title="Open in NCBI Datasets">${esc(r.symbiontAccession)}</a>`
       : `<span class="acc empty">—</span>`;
     const hostAcc = r.hostAccession
-      ? `<a class="acc" href="${ncbiGenomeUrl(r.hostAccession)}" target="_blank" rel="noopener" title="在 NCBI Datasets 打开">${esc(r.hostAccession)}</a>`
+      ? `<a class="acc" href="${ncbiGenomeUrl(r.hostAccession)}" target="_blank" rel="noopener" title="Open in NCBI Datasets">${esc(r.hostAccession)}</a>`
       : `<span class="acc empty">—</span>`;
     const refs = (r.reference||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
       const ref = getRefById(s);
@@ -691,12 +656,11 @@ function renderTable(){
         <td class="col-acc">${hostAcc}</td>
         <td class="col-ref">${refs}</td>
         <td class="btn-edit-only row-actions">
-          <button class="btn-sm" data-act="edit">编辑</button>
-          <button class="btn-sm" data-act="del">删除</button>
+          <button class="btn-sm" data-act="edit">Edit</button>
+          <button class="btn-sm" data-act="del">Delete</button>
         </td>
       </tr>`;
   }).join('');
-  // sort header
   document.querySelectorAll('th[data-sort]').forEach(th => {
     th.classList.toggle('active', th.dataset.sort === state.sortKey);
     const arr = th.querySelector('.arr');
@@ -741,35 +705,34 @@ function exportCSV(){
       return v;
     }).join(','));
   });
-  downloadBlob(rows.join('\n'), 'symbiont_atlas.csv', 'text/csv;charset=utf-8');
-  toast('已导出 CSV','ok');
+  downloadBlob(rows.join('\n'), 'symbiont_database.csv', 'text/csv;charset=utf-8');
+  toast('CSV downloaded','ok');
 }
 function exportJSON(){
   const obj = {
-    source: 'Nat. Rev. Microbiol. 23:551–567 (2025) — Fig. 3',
+    description: 'Symbiont Database — curated insect-bacterium symbioses',
     exportedAt: new Date().toISOString(),
     references: state.refs,
     records: state.data
   };
-  downloadBlob(JSON.stringify(obj, null, 2), 'symbiont_atlas.json', 'application/json;charset=utf-8');
-  toast('已导出 JSON','ok');
+  downloadBlob(JSON.stringify(obj, null, 2), 'symbiont_database.json', 'application/json;charset=utf-8');
+  toast('JSON downloaded','ok');
 }
 function exportHTML(){
-  // Build a self-contained, viewable HTML page
   const dataJson = JSON.stringify({refs: state.refs, records: state.data});
   const html = buildExportHTML(dataJson);
-  downloadBlob(html, 'symbiont_atlas.html', 'text/html;charset=utf-8');
-  toast('已导出 HTML — 双击即可在浏览器中打开','ok');
+  downloadBlob(html, 'symbiont_database.html', 'text/html;charset=utf-8');
+  toast('HTML exported — double-click to open in any browser','ok');
 }
 function buildExportHTML(dataJson){
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Symbiont Atlas — Export</title>
+<title>Symbiont Database — Export</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,Helvetica,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:#000;background:#fff;padding:16px 24px}
+body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000;background:#fff;padding:16px 24px}
 h1{font-size:18px;margin-bottom:6px}
 .sub{color:#555;font-size:11px;margin-bottom:12px}
 a{color:#0066cc;text-decoration:none}a:hover{text-decoration:underline}
@@ -791,23 +754,23 @@ select{padding:4px 6px;border:1px solid #000}
 </style>
 </head>
 <body>
-<h1>Symbiont Atlas — 昆虫-共生体信息表</h1>
-<div class="sub">来源：Nat. Rev. Microbiol. 23:551–567 (2025) · Fig. 3 · 导出时间 <span id="ts"></span></div>
+<h1>Symbiont Database</h1>
+<div class="sub">Exported <span id="ts"></span></div>
 <div class="box">
-<input class="search" id="q" placeholder="搜索…">
-<select id="fLoc"><option value="">定位 全部</option><option>E</option><option>I</option><option>E,I</option></select>
-<select id="fType"><option value="">类型 全部</option><option>Gut</option><option>Ectosymbiont</option><option>Endosymbiont</option><option>Co-obligate</option></select>
+<input class="search" id="q" placeholder="Search…">
+<select id="fLoc"><option value="">Loc all</option><option>E</option><option>I</option><option>E,I</option></select>
+<select id="fType"><option value="">Type all</option><option>Gut</option><option>Ectosymbiont</option><option>Endosymbiont</option><option>Co-obligate</option></select>
 </div>
 <table id="tbl">
 <thead><tr>
-  <th>Symbiont (共生体)</th><th>Host (宿主)</th><th>Loc</th><th>Type</th><th>Function</th>
+  <th>Symbiont</th><th>Host</th><th>Loc</th><th>Type</th><th>Function</th>
   <th>Symbiont accession</th><th>Host accession</th><th>Reference</th>
 </tr></thead>
 <tbody></tbody>
 </table>
 <div class="box">
-<h2>参考文献 References</h2>
-<table><thead><tr><th style="width:50px">ID</th><th style="width:200px">DOI / URL</th><th>说明</th></tr></thead><tbody id="refsBody"></tbody></table>
+<h2>References</h2>
+<table><thead><tr><th style="width:50px">ID</th><th style="width:200px">DOI / URL</th><th>Note</th></tr></thead><tbody id="refsBody"></tbody></table>
 </div>
 <script>
 const DATA = ${dataJson};
@@ -816,7 +779,7 @@ function esc(s){if(s==null)return '';return String(s).replace(/[&<>"']/g,c=>({'&
 function ncbiTax(taxid,name){if(taxid&&/^\\d+$/.test(taxid))return 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id='+taxid;return 'https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name='+encodeURIComponent(name||'');}
 function ncbiG(a){return a?'https://www.ncbi.nlm.nih.gov/datasets/genome/'+encodeURIComponent(a)+'/':'#';}
 function doi(u){if(!u)return '#';if(/^https?:/.test(u))return u;return 'https://doi.org/'+u;}
-function getRef(id){const n=parseInt(String(id).trim(),10);if(isNaN(n))return null;return DATA.refs.find(r=>r.id===n)||null;}
+function getRefById(id){const n=parseInt(String(id).trim(),10);if(isNaN(n))return null;return DATA.refs.find(r=>r.id===n)||null;}
 function row(r){
   const refs=(r.reference||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{
     const ref=getRefById(s);
@@ -834,7 +797,6 @@ function row(r){
     +'<td>'+(r.hostAccession?'<a class="acc" href="'+ncbiG(r.hostAccession)+'" target="_blank">'+esc(r.hostAccession)+'</a>':'<span class="acc empty">—</span>')+'</td>'
     +'<td>'+refs+'</td></tr>';
 }
-function getRefById(id){const n=parseInt(String(id).trim(),10);if(isNaN(n))return null;return DATA.refs.find(r=>r.id===n)||null;}
 function applyFilters(){
   const q=document.getElementById('q').value.toLowerCase();
   const loc=document.getElementById('fLoc').value;
@@ -864,10 +826,10 @@ function importJSON(file){
     try{
       const obj = JSON.parse(e.target.result);
       const recs = obj.records || obj;
-      if(!Array.isArray(recs)) throw new Error('JSON 格式不正确');
-      if(!confirm('导入 ' + recs.length + ' 条记录将覆盖当前数据，确定？')) return;
+      if(!Array.isArray(recs)) throw new Error('Invalid JSON format');
+      if(!confirm('Import ' + recs.length + ' records and replace the current data?')) return;
       state.data = recs.map((r,i)=>({
-        id: r.id || 'imp_'+DateNow()+'_'+i,
+        id: r.id || 'imp_'+Date.now()+'_'+i,
         symbiont: r.symbiont || '',
         symbiontTaxid: r.symbiontTaxid || '',
         host: r.host || '',
@@ -883,19 +845,18 @@ function importJSON(file){
       if(Array.isArray(obj.refs)){ state.refs = obj.refs; saveRefs(); }
       saveData();
       renderTable();
-      toast('已导入 ' + recs.length + ' 条','ok');
-    }catch(err){ toast('导入失败：'+err.message, 'err'); }
+      toast('Imported ' + recs.length + ' records','ok');
+    }catch(err){ toast('Import failed: '+err.message, 'err'); }
   };
   reader.readAsText(file);
 }
-function DateNow(){ return Date.now(); }
 
 /* ----------------- record CRUD ----------------- */
 function openRec(id){
-  if(!state.isEditing){ toast('请先登录','err'); return; }
+  if(!state.isEditing){ toast('Please sign in first','err'); return; }
   state.editingId = id;
   const r = id ? state.data.find(x=>x.id===id) : null;
-  document.getElementById('mRecTitle').textContent = r ? '编辑记录' : '新增记录';
+  document.getElementById('mRecTitle').textContent = r ? 'Edit record' : 'Add record';
   document.getElementById('fSym').value = r?.symbiont || '';
   document.getElementById('fSymTax').value = r?.symbiontTaxid || '';
   document.getElementById('fHost').value = r?.host || '';
@@ -924,29 +885,29 @@ function saveRec(){
     note: document.getElementById('fNote').value.trim()
   };
   if(!r.symbiont || !r.host){
-    toast('共生体与宿主为必填','err');
+    toast('Symbiont and host are required','err');
     return;
   }
   if(state.editingId){
     const idx = state.data.findIndex(x=>x.id===state.editingId);
     if(idx>=0) state.data[idx] = {...state.data[idx], ...r};
   }else{
-    r.id = 'new_'+DateNow();
+    r.id = 'new_'+Date.now();
     state.data.push(r);
   }
   saveData();
   renderTable();
   closeModal('mRec');
-  toast('已保存','ok');
+  toast('Saved','ok');
 }
 function delRec(id){
-  if(!confirm('确认删除此记录？')) return;
+  if(!confirm('Delete this record?')) return;
   state.data = state.data.filter(x=>x.id!==id);
   state.selected.delete(id);
   saveData();
   renderTable();
   updateSel();
-  toast('已删除','ok');
+  toast('Deleted','ok');
 }
 
 /* ----------------- references ----------------- */
@@ -956,11 +917,10 @@ function renderRefs(){
     <tr data-i="${i}">
       <td><input type="number" value="${r.id}" data-f="id" style="width:60px"></td>
       <td><input type="text" value="${esc(r.doi||'')}" data-f="doi" class="mono" placeholder="10.xxx/..."></td>
-      <td><input type="text" value="${esc(r.note||'')}" data-f="note" placeholder="作者/标题/期刊"></td>
-      <td><button class="del" data-del="${i}">删</button></td>
+      <td><input type="text" value="${esc(r.note||'')}" data-f="note" placeholder="Author / title / journal"></td>
+      <td><button class="del" data-del="${i}">Del</button></td>
     </tr>
   `).join('');
-  // bind changes
   tb.querySelectorAll('input').forEach(inp=>{
     inp.addEventListener('change', e=>{
       const tr = e.target.closest('tr');
@@ -979,7 +939,7 @@ function renderRefs(){
   tb.querySelectorAll('button[data-del]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       const i = parseInt(btn.dataset.del,10);
-      if(!confirm('删除该参考文献？')) return;
+      if(!confirm('Delete this reference?')) return;
       state.refs.splice(i,1);
       saveRefs();
       renderRefs();
@@ -1006,11 +966,11 @@ async function doLogin(){
     document.getElementById('loginErr').classList.remove('show');
     closeModal('mLogin');
     document.body.classList.add('editing');
-    document.getElementById('modeTxt').textContent = '编辑 (EDIT)';
+    document.getElementById('modeTxt').textContent = 'EDIT';
     document.getElementById('modeTxt').className = 'mode rw';
-    document.getElementById('btnLogin').textContent = '退出 / 改密';
+    document.getElementById('btnLogin').textContent = 'Sign out / change pw';
     renderTable();
-    toast('已进入编辑模式','ok');
+    toast('Edit mode active','ok');
   }else{
     document.getElementById('loginErr').classList.add('show');
   }
@@ -1019,18 +979,17 @@ function logout(){
   state.isEditing = false;
   sessionStorage.removeItem('symbiont:editing');
   document.body.classList.remove('editing');
-  document.getElementById('modeTxt').textContent = '只读 (READ-ONLY)';
+  document.getElementById('modeTxt').textContent = 'READ-ONLY';
   document.getElementById('modeTxt').className = 'mode ro';
-  document.getElementById('btnLogin').textContent = '登录';
+  document.getElementById('btnLogin').textContent = 'Sign In';
   renderTable();
-  toast('已退出','info');
+  toast('Signed out','info');
 }
 async function changePwFlow(){
   if(!state.isEditing){
     openModal('mLogin');
     return;
   }
-  // open login modal in "change password" mode
   document.getElementById('loginPwRow').style.display = 'block';
   openModal('mLogin');
 }
@@ -1038,15 +997,15 @@ async function saveNewPw(){
   const nw = document.getElementById('newPw').value;
   const nw2 = document.getElementById('newPw2').value;
   const err = document.getElementById('newPwErr');
-  if(nw.length<8){ err.textContent='新密码至少 8 位'; err.classList.add('show'); return; }
-  if(nw!==nw2){ err.textContent='两次输入不一致'; err.classList.add('show'); return; }
+  if(nw.length<8){ err.textContent='New password must be at least 8 characters'; err.classList.add('show'); return; }
+  if(nw!==nw2){ err.textContent='Passwords do not match'; err.classList.add('show'); return; }
   await setPw(nw);
   err.classList.remove('show');
   document.getElementById('newPw').value='';
   document.getElementById('newPw2').value='';
   document.getElementById('loginPwRow').style.display='none';
   closeModal('mLogin');
-  toast('密码已更新','ok');
+  toast('Password updated','ok');
 }
 
 /* ----------------- selection ops ----------------- */
@@ -1062,7 +1021,7 @@ function openNCBI(kind){
       window.open(url, '_blank');
     }, i*250);
   });
-  toast(`已打开 ${sel.length} 个 NCBI 链接`,'ok');
+  toast(`Opened ${sel.length} NCBI links`,'ok');
 }
 function downloadAccList(kind){
   const sel = state.data.filter(r=>state.selected.has(r.id));
@@ -1071,20 +1030,20 @@ function downloadAccList(kind){
   const accs = sel.map(r=>({n: kind==='sym'?r.symbiont:r.host, a: r[field]})).filter(x=>x.a);
   const text = accs.map(x=>x.a).join('\n');
   downloadBlob(text, kind==='sym'?'symbiont_accessions.txt':'host_accessions.txt', 'text/plain;charset=utf-8');
-  toast('已下载 accession 列表 ('+accs.length+' 条)','ok');
+  toast('Accession list downloaded ('+accs.length+')','ok');
 }
 async function downloadGenomes(kind){
   const sel = state.data.filter(r=>state.selected.has(r.id));
   if(sel.length===0) return;
   const field = kind==='sym' ? 'symbiontAccession' : 'hostAccession';
   const items = sel.filter(r=>r[field]);
-  if(items.length===0){ toast('所选记录没有 '+ (kind==='sym'?'共生体':'宿主') +' accession','err'); return; }
-  if(!confirm('将在浏览器中打开 ' + items.length + ' 个 NCBI Datasets 下载页面。是否继续？')) return;
+  if(items.length===0){ toast('No '+ (kind==='sym'?'symbiont':'host') +' accession in selection','err'); return; }
+  if(!confirm('This will open ' + items.length + ' NCBI Datasets download pages in your browser. Continue?')) return;
   for(let i=0;i<items.length;i++){
     window.open(ncbiGenomeDownloadUrl(items[i][field]), '_blank');
     await new Promise(r => setTimeout(r, 400));
   }
-  toast('已打开 ' + items.length + ' 个 NCBI 下载页','ok');
+  toast('Opened ' + items.length + ' NCBI download pages','ok');
 }
 
 /* ----------------- modal ----------------- */
@@ -1107,13 +1066,11 @@ function toast(msg, type='info'){
 
 /* ----------------- events ----------------- */
 function wireEvents(){
-  // search / filter
   document.getElementById('q').addEventListener('input', e => { state.filters.q = e.target.value; renderTable(); });
   document.getElementById('fLoc').addEventListener('change', e => { state.filters.loc = e.target.value; renderTable(); });
   document.getElementById('fType').addEventListener('change', e => { state.filters.type = e.target.value; renderTable(); });
   document.getElementById('fFn').addEventListener('change', e => { state.filters.fn = e.target.value; renderTable(); });
 
-  // sort
   document.querySelectorAll('th[data-sort]').forEach(th => {
     th.addEventListener('click', () => {
       const k = th.dataset.sort;
@@ -1123,7 +1080,6 @@ function wireEvents(){
     });
   });
 
-  // checkboxes
   document.getElementById('selAll').addEventListener('change', e => {
     const rows = filtered();
     if(e.target.checked) rows.forEach(r=>state.selected.add(r.id));
@@ -1140,7 +1096,6 @@ function wireEvents(){
   });
   document.getElementById('selNone').addEventListener('click', e => { e.preventDefault(); clearSel(); });
 
-  // row actions
   document.getElementById('tbody').addEventListener('click', e => {
     const b = e.target.closest('button[data-act]');
     if(!b) return;
@@ -1149,11 +1104,10 @@ function wireEvents(){
     else delRec(id);
   });
 
-  // top buttons
   document.getElementById('btnLogin').addEventListener('click', () => {
     if(state.isEditing){
-      if(confirm('退出编辑模式？')) logout();
-      else { /* keep open */ changePwFlow(); }
+      if(confirm('Sign out of edit mode?')) logout();
+      else { changePwFlow(); }
     }else{
       document.getElementById('loginPwRow').style.display='none';
       openModal('mLogin');
@@ -1163,19 +1117,17 @@ function wireEvents(){
   document.getElementById('btnAdd').addEventListener('click', () => openRec(null));
   document.getElementById('openRefs2').addEventListener('click', () => { renderRefs(); openModal('mRefs'); });
 
-  // export / import
   document.getElementById('btnExportHTML').addEventListener('click', exportHTML);
   document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
   document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
   document.getElementById('btnImport').addEventListener('click', () => {
-    if(!state.isEditing){ toast('请先登录','err'); return; }
+    if(!state.isEditing){ toast('Please sign in first','err'); return; }
     const i = document.createElement('input');
     i.type='file'; i.accept='.json';
     i.onchange = e => importJSON(e.target.files[0]);
     i.click();
   });
 
-  // selection ops
   document.getElementById('opNCBISym').addEventListener('click', () => openNCBI('sym'));
   document.getElementById('opNCBIHost').addEventListener('click', () => openNCBI('host'));
   document.getElementById('opDownloadSymAcc').addEventListener('click', () => downloadAccList('sym'));
@@ -1183,18 +1135,12 @@ function wireEvents(){
   document.getElementById('opDownloadSymGenomes').addEventListener('click', () => downloadGenomes('sym'));
   document.getElementById('opDownloadHostGenomes').addEventListener('click', () => downloadGenomes('host'));
 
-  // login modal
   document.getElementById('doLogin').addEventListener('click', doLogin);
   document.getElementById('loginPw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
   document.getElementById('savePw').addEventListener('click', saveNewPw);
-
-  // rec modal
   document.getElementById('saveRec').addEventListener('click', saveRec);
-
-  // refs
   document.getElementById('addRef').addEventListener('click', addRef);
 
-  // close buttons
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.modalbg').forEach(bd => {
     bd.addEventListener('click', e => { if(e.target===bd) bd.classList.remove('open'); });
@@ -1210,9 +1156,9 @@ function wireEvents(){
   if(sessionStorage.getItem('symbiont:editing')==='1'){
     state.isEditing = true;
     document.body.classList.add('editing');
-    document.getElementById('modeTxt').textContent = '编辑 (EDIT)';
+    document.getElementById('modeTxt').textContent = 'EDIT';
     document.getElementById('modeTxt').className = 'mode rw';
-    document.getElementById('btnLogin').textContent = '退出 / 改密';
+    document.getElementById('btnLogin').textContent = 'Sign out / change pw';
   }
   wireEvents();
   renderTable();
